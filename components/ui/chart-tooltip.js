@@ -1,4 +1,5 @@
 'use client';
+import { twElement } from '@/lib/tailwind';
 
 import {useId, useState} from 'react';
 
@@ -23,5 +24,5 @@ export function useChartTooltip() {
 
 export function ChartTooltip({id, detail, className='', style}) {
   if (!detail) return null;
-  return <div className={`peopleos-chart-tooltip ${className}`} id={id} role="tooltip" style={style}><strong>{detail.title}</strong><span>{detail.value}</span>{detail.description&&<small>{detail.description}</small>}</div>;
+  return <div className={twElement("div", `peopleos-chart-tooltip ${className}`)} id={id} role="tooltip" style={style}><strong>{detail.title}</strong><span>{detail.value}</span>{detail.description&&<small>{detail.description}</small>}</div>;
 }

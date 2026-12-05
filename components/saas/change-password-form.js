@@ -1,4 +1,5 @@
 'use client';
+import { tw, twElement } from '@/lib/tailwind';
 
 import {useRef, useState} from 'react';
 import {Eye, EyeOff, KeyRound, LoaderCircle, LockKeyhole, ShieldCheck, Check, ArrowRight} from 'lucide-react';
@@ -51,30 +52,30 @@ export function ChangePasswordForm({onSuccess, onCancel}) {
 
   if (success) {
     return (
-      <div className="change-password-success">
-        <div className="change-password-success-icon">
+      <div className={twElement("div", "change-password-success")}>
+        <div className={twElement("div", "change-password-success-icon")}>
           <Check size={28} />
         </div>
-        <h3>{t('Password changed!')}</h3>
-        <p>{t('Your password has been updated successfully. You will need to sign in again with your new password.')}</p>
+        <h3 className={twElement("h3")}>{t('Password changed!')}</h3>
+        <p className={twElement("p")}>{t('Your password has been updated successfully. You will need to sign in again with your new password.')}</p>
       </div>
     );
   }
 
   return (
-    <form onSubmit={submit} className="change-password-form" aria-busy={busy}>
-      <div className="change-password-header">
-        <span className="form-icon"><LockKeyhole size={22} /></span>
+    <form onSubmit={submit} className={twElement("form", "change-password-form")} aria-busy={busy}>
+      <div className={twElement("div", "change-password-header")}>
+        <span className={twElement("span", "form-icon")}><LockKeyhole size={22} /></span>
         <div>
           <strong>{t('Change your password')}</strong>
-          <p>{t('Enter your current password and choose a new one.')}</p>
+          <p className={twElement("p")}>{t('Enter your current password and choose a new one.')}</p>
         </div>
       </div>
 
-      <div className="form-grid">
-        <label className="field form-full">
+      <div className={twElement("div", "form-grid")}>
+        <label className={twElement("label", "field form-full")}>
           {t('Current password')}
-          <div className="change-password-input-wrap">
+          <div className={twElement("div", "change-password-input-wrap")}>
             <input
               name="currentPassword"
               type={showCurrent ? 'text' : 'password'}
@@ -84,15 +85,15 @@ export function ChangePasswordForm({onSuccess, onCancel}) {
               required
               disabled={busy}
               placeholder={t('Enter current password')}
-            />
-            <button type="button" className="password-toggle" onClick={() => setShowCurrent(v => !v)} aria-label={t(showCurrent ? 'Hide password' : 'Show password')} disabled={busy}>
+             className={twElement("input")}/>
+            <button type="button" className={twElement("button", "password-toggle")} onClick={() => setShowCurrent(v => !v)} aria-label={t(showCurrent ? 'Hide password' : 'Show password')} disabled={busy}>
               {showCurrent ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </label>
-        <label className="field form-full">
+        <label className={twElement("label", "field form-full")}>
           {t('New password')}
-          <div className="change-password-input-wrap">
+          <div className={twElement("div", "change-password-input-wrap")}>
             <input
               name="newPassword"
               type={showNew ? 'text' : 'password'}
@@ -102,15 +103,15 @@ export function ChangePasswordForm({onSuccess, onCancel}) {
               required
               disabled={busy}
               placeholder={t('Enter new password')}
-            />
-            <button type="button" className="password-toggle" onClick={() => setShowNew(v => !v)} aria-label={t(showNew ? 'Hide password' : 'Show password')} disabled={busy}>
+             className={twElement("input")}/>
+            <button type="button" className={twElement("button", "password-toggle")} onClick={() => setShowNew(v => !v)} aria-label={t(showNew ? 'Hide password' : 'Show password')} disabled={busy}>
               {showNew ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </label>
-        <label className="field form-full">
+        <label className={twElement("label", "field form-full")}>
           {t('Confirm new password')}
-          <div className="change-password-input-wrap">
+          <div className={twElement("div", "change-password-input-wrap")}>
             <input
               name="confirmPassword"
               type={showConfirm ? 'text' : 'password'}
@@ -120,27 +121,27 @@ export function ChangePasswordForm({onSuccess, onCancel}) {
               required
               disabled={busy}
               placeholder={t('Confirm new password')}
-            />
-            <button type="button" className="password-toggle" onClick={() => setShowConfirm(v => !v)} aria-label={t(showConfirm ? 'Hide password' : 'Show password')} disabled={busy}>
+             className={twElement("input")}/>
+            <button type="button" className={twElement("button", "password-toggle")} onClick={() => setShowConfirm(v => !v)} aria-label={t(showConfirm ? 'Hide password' : 'Show password')} disabled={busy}>
               {showConfirm ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </div>
         </label>
       </div>
 
-      <p className="change-password-hint">
+      <p className={twElement("p", "change-password-hint")}>
         <ShieldCheck size={14} />
         {t('Use 12 to 128 characters. Choose a strong, unique password.')}
       </p>
 
-      {error && <p className="form-error" role="alert">{t(error)}</p>}
+      {error && <p className={twElement("p", "form-error")} role="alert">{t(error)}</p>}
 
-      <div className="modal-actions">
+      <div className={twElement("div", "modal-actions")}>
         <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>
           {t('Cancel')}
         </Button>
         <Button disabled={busy} type="submit">
-          {busy ? <LoaderCircle size={15} className="login-credentials-spinner" /> : <KeyRound size={15} />}
+          {busy ? <LoaderCircle size={15} className={tw("login-credentials-spinner")} /> : <KeyRound size={15} />}
           {' '}{t(busy ? 'Changing…' : 'Change password')}
         </Button>
       </div>

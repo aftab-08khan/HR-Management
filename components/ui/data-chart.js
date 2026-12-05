@@ -1,4 +1,5 @@
 'use client';
+import { twElement } from '@/lib/tailwind';
 
 import {PieChart,Pie,Cell,ResponsiveContainer,Tooltip} from 'recharts';
 import {usePreferences} from '@/components/saas/preferences';
@@ -13,13 +14,13 @@ export function DataChartTooltip({active,payload}){
   const item=payload.find(item=>item?.payload?.tooltip);
   const detail=item?.payload?.tooltipByKey?.[item.dataKey]||item?.payload?.tooltip;
   if(!detail)return null;
-  return <div className="data-chart-tooltip" role="tooltip" dir={locale==='ar'?'rtl':'ltr'}><strong>{detail.title}</strong><span>{detail.value}</span>{detail.description&&<small>{detail.description}</small>}</div>;
+  return <div className={twElement("div", "data-chart-tooltip")} role="tooltip" dir={locale==='ar'?'rtl':'ltr'}><strong>{detail.title}</strong><span>{detail.value}</span>{detail.description&&<small>{detail.description}</small>}</div>;
 }
 
 export const stableTooltipProps={isAnimationActive:false,cursor:false,wrapperStyle:{pointerEvents:'none',zIndex:30},allowEscapeViewBox:{x:false,y:false}};
 
 export function DataChartContainer({height=220,children,className='',label}){
-  return <div className={`data-chart-frame ${className}`} style={{height,minHeight:height}} role="group" aria-label={label} dir="ltr"><ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{width:320,height}}>{children}</ResponsiveContainer></div>;
+  return <div className={twElement("div", `data-chart-frame ${className}`)} style={{height,minHeight:height}} role="group" aria-label={label} dir="ltr"><ResponsiveContainer width="100%" height="100%" minWidth={0} initialDimension={{width:320,height}}>{children}</ResponsiveContainer></div>;
 }
 
 export function CompletionChart({complete=0,total=0,label,semicircle=false}){
@@ -30,5 +31,5 @@ export function CompletionChart({complete=0,total=0,label,semicircle=false}){
   const title=label||t('Compliance checklist');
   const tooltip={title,value:safeTotal?t('{percent}% complete',{percent}):t('No tasks tracked'),description:t('{count} of {total} tracked tasks complete',{count:safeComplete,total:safeTotal})};
   const rows=safeTotal?[{name:'complete',value:safeComplete,fill:'var(--accent,#ff4000)',tooltip},{name:'remaining',value:safeTotal-safeComplete,fill:'var(--border)',tooltip}]:[{name:'empty',value:1,fill:'var(--border)',tooltip}];
-  return <div className={`data-completion-chart ${semicircle?'semicircle':''}`}><DataChartContainer height={semicircle?116:142} label={`${title}. ${tooltip.value}. ${tooltip.description}`}><PieChart accessibilityLayer><Pie data={rows} dataKey="value" nameKey="name" cx="50%" cy={semicircle?'90%':'50%'} innerRadius={semicircle?64:49} outerRadius={semicircle?77:61} startAngle={semicircle?180:90} endAngle={semicircle?0:-270} stroke="none" isAnimationActive={false}>{rows.map(row=><Cell key={row.name} fill={row.fill}/>)}</Pie><Tooltip content={<DataChartTooltip/>} {...stableTooltipProps}/></PieChart></DataChartContainer><div className="data-completion-center"><strong>{safeTotal?`${new Intl.NumberFormat(intlLocale(locale)).format(percent)}%`:'—'}</strong><span>{t('tasks complete')}</span></div></div>;
+  return <div className={twElement("div", `data-completion-chart ${semicircle?'semicircle':''}`)}><DataChartContainer height={semicircle?116:142} label={`${title}. ${tooltip.value}. ${tooltip.description}`}><PieChart accessibilityLayer><Pie data={rows} dataKey="value" nameKey="name" cx="50%" cy={semicircle?'90%':'50%'} innerRadius={semicircle?64:49} outerRadius={semicircle?77:61} startAngle={semicircle?180:90} endAngle={semicircle?0:-270} stroke="none" isAnimationActive={false}>{rows.map(row=><Cell key={row.name} fill={row.fill}/>)}</Pie><Tooltip content={<DataChartTooltip/>} {...stableTooltipProps}/></PieChart></DataChartContainer><div className={twElement("div", "data-completion-center")}><strong>{safeTotal?`${new Intl.NumberFormat(intlLocale(locale)).format(percent)}%`:'—'}</strong><span>{t('tasks complete')}</span></div></div>;
 }
