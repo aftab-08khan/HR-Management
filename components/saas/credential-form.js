@@ -1,4 +1,5 @@
 'use client';
+import { tw, twElement } from '@/lib/tailwind';
 
 import {useRef,useState} from 'react';
 import {KeyRound,ShieldCheck,LoaderCircle,Mail,Check,Send} from 'lucide-react';
@@ -40,73 +41,73 @@ export function CredentialForm({member,onSaved,onCancel,emailConfigured=false}){
   }
 
   if(emailSent){
-    return <div className="credential-email-sent">
-      <div className="credential-email-sent-icon"><Check size={28}/></div>
-      <h3>{t('Sign-in link sent!')}</h3>
-      <p>{t('{name} will receive a secure sign-in link at {email}.', {name: member.name || member.email, email: member.email})}</p>
-      <p className="credential-email-sent-note"><ShieldCheck size={13}/>{t('The link expires in 30 minutes. Resending it will not change their current password.')}</p>
+    return <div className={twElement("div", "credential-email-sent")}>
+      <div className={twElement("div", "credential-email-sent-icon")}><Check size={28}/></div>
+      <h3 className={twElement("h3")}>{t('Sign-in link sent!')}</h3>
+      <p className={twElement("p")}>{t('{name} will receive a secure sign-in link at {email}.', {name: member.name || member.email, email: member.email})}</p>
+      <p className={twElement("p", "credential-email-sent-note")}><ShieldCheck size={13}/>{t('The link expires in 30 minutes. Resending it will not change their current password.')}</p>
     </div>;
   }
 
-  return <div className="credential-setup-container">
+  return <div className={twElement("div", "credential-setup-container")}>
     {/* Mode selector */}
-    <div className="credential-mode-selector">
-      <button type="button" className={`credential-mode-tab ${mode==='email'?'active':''}`} onClick={()=>{setMode('email');setError('');}}>
+    <div className={twElement("div", "credential-mode-selector")}>
+      <button type="button" className={twElement("button", `credential-mode-tab ${mode==='email'?'active':''}`)} onClick={()=>{setMode('email');setError('');}}>
         <Mail size={15}/>{t('Email sign-in link')}
       </button>
-      <button type="button" className={`credential-mode-tab ${mode==='manual'?'active':''}`} onClick={()=>{setMode('manual');setError('');}}>
+      <button type="button" className={twElement("button", `credential-mode-tab ${mode==='manual'?'active':''}`)} onClick={()=>{setMode('manual');setError('');}}>
         <KeyRound size={15}/>{t('Set password manually')}
       </button>
     </div>
 
     {mode==='email' ? (
-      <div className="credential-email-mode">
-        <div className="export-summary">
-          <span className="form-icon"><Mail size={23}/></span>
+      <div className={twElement("div", "credential-email-mode")}>
+        <div className={twElement("div", "export-summary")}>
+          <span className={twElement("span", "form-icon")}><Mail size={23}/></span>
           <div>
             <strong>{member.name||member.email}</strong>
-            <p>{t('Send a secure link so this member can set or reset their password.')}</p>
+            <p className={twElement("p")}>{t('Send a secure link so this member can set or reset their password.')}</p>
           </div>
         </div>
-        <div className="credential-email-preview">
-          <div className="credential-email-preview-header">
+        <div className={twElement("div", "credential-email-preview")}>
+          <div className={twElement("div", "credential-email-preview-header")}>
             <Send size={14}/>
             <span>{t('Email preview')}</span>
           </div>
-          <div className="credential-email-preview-body">
-            <p><strong>{t('To:')}</strong> {member.email}</p>
-            <p><strong>{t('Subject:')}</strong> {t('Your secure PeopleOS sign-in link')}</p>
-            <p className="credential-email-preview-content">{t('The email will include a one-time link to set their password and sign in.')}</p>
+          <div className={twElement("div", "credential-email-preview-body")}>
+            <p className={twElement("p")}><strong>{t('To:')}</strong> {member.email}</p>
+            <p className={twElement("p")}><strong>{t('Subject:')}</strong> {t('Your secure PeopleOS sign-in link')}</p>
+            <p className={twElement("p", "credential-email-preview-content")}>{t('The email will include a one-time link to set their password and sign in.')}</p>
           </div>
         </div>
-        <p className="export-privacy"><ShieldCheck size={15}/>{t('The link expires in 30 minutes and can be resent at any time.')}</p>
-        {error&&<p className="form-error" role="alert">{t(error)}</p>}
-        <div className="modal-actions">
+        <p className={twElement("p", "export-privacy")}><ShieldCheck size={15}/>{t('The link expires in 30 minutes and can be resent at any time.')}</p>
+        {error&&<p className={twElement("p", "form-error")} role="alert">{t(error)}</p>}
+        <div className={twElement("div", "modal-actions")}>
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>{t('Cancel')}</Button>
           <Button disabled={busy} onClick={sendWelcome}>
-            {busy?<LoaderCircle size={15} className="login-credentials-spinner"/>:<Mail size={15}/>} {t(busy?'Sending…':'Send sign-in link')}
+            {busy?<LoaderCircle size={15} className={tw("login-credentials-spinner")}/>:<Mail size={15}/>} {t(busy?'Sending…':'Send sign-in link')}
           </Button>
         </div>
       </div>
     ) : (
-      <form onSubmit={submitManual} className="credential-setup-form" aria-busy={busy}>
-        <div className="export-summary">
-          <span className="form-icon"><KeyRound size={23}/></span>
+      <form onSubmit={submitManual} className={twElement("form", "credential-setup-form")} aria-busy={busy}>
+        <div className={twElement("div", "export-summary")}>
+          <span className={twElement("span", "form-icon")}><KeyRound size={23}/></span>
           <div>
             <strong>{member.name||member.email}</strong>
-            <p>{t('Set the sign-in password for this workspace member.')}</p>
+            <p className={twElement("p")}>{t('Set the sign-in password for this workspace member.')}</p>
           </div>
         </div>
-        <div className="form-grid">
-          <label className="field form-full">{t('Email address')}<input type="email" value={member.email} readOnly autoComplete="off" dir="ltr"/></label>
-          <label className="field form-full">{t('New password')}<input name="password" type="password" minLength={12} maxLength={128} autoComplete="new-password" required disabled={busy}/></label>
-          <label className="field form-full">{t('Confirm password')}<input name="confirmPassword" type="password" minLength={12} maxLength={128} autoComplete="new-password" required disabled={busy}/></label>
+        <div className={twElement("div", "form-grid")}>
+          <label className={twElement("label", "field form-full")}>{t('Email address')}<input type="email" value={member.email} readOnly autoComplete="off" dir="ltr" className={twElement("input")}/></label>
+          <label className={twElement("label", "field form-full")}>{t('New password')}<input name="password" type="password" minLength={12} maxLength={128} autoComplete="new-password" required disabled={busy} className={twElement("input")}/></label>
+          <label className={twElement("label", "field form-full")}>{t('Confirm password')}<input name="confirmPassword" type="password" minLength={12} maxLength={128} autoComplete="new-password" required disabled={busy} className={twElement("input")}/></label>
         </div>
-        <p className="export-privacy"><ShieldCheck size={15}/>{t('Use 12 to 128 characters.')}</p>
-        {error&&<p className="form-error" role="alert">{t(error)}</p>}
-        <div className="modal-actions">
+        <p className={twElement("p", "export-privacy")}><ShieldCheck size={15}/>{t('Use 12 to 128 characters.')}</p>
+        {error&&<p className={twElement("p", "form-error")} role="alert">{t(error)}</p>}
+        <div className={twElement("div", "modal-actions")}>
           <Button type="button" variant="outline" disabled={busy} onClick={onCancel}>{t('Cancel')}</Button>
-          <Button disabled={busy} type="submit">{busy?<LoaderCircle size={15} className="login-credentials-spinner"/>:<KeyRound size={15}/>} {t(busy?'Saving…':'Save password')}</Button>
+          <Button disabled={busy} type="submit">{busy?<LoaderCircle size={15} className={tw("login-credentials-spinner")}/>:<KeyRound size={15}/>} {t(busy?'Saving…':'Save password')}</Button>
         </div>
       </form>
     )}

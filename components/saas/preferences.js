@@ -1,4 +1,5 @@
 "use client";
+import { twElement } from '@/lib/tailwind';
 
 import {
   createContext,
@@ -91,6 +92,7 @@ function applyPreferences(preferences) {
   root.dir = preferences.locale === "ar" ? "rtl" : "ltr";
   root.dataset.font = preferences.font;
   root.dataset.accent = preferences.accent;
+  root.classList.add("font-selected", "accent-selected");
 }
 
 export function PreferencesProvider({ children }) {
@@ -178,14 +180,14 @@ export function LanguageSwitcher({ className = "" }) {
   const { locale, setLocale, t } = usePreferences();
   return (
     <div
-      className={`preferences-language-switch ${className}`}
+      className={twElement("div", `preferences-language-switch ${className}`)}
       role="group"
       aria-label={t("Change language")}
     >
       <button
         type="button"
         lang="en"
-        className={locale === "en" ? "selected" : ""}
+        className={twElement("button", locale === "en" ? "selected" : "")}
         aria-pressed={locale === "en"}
         onClick={() => setLocale("en")}
       >
@@ -195,7 +197,7 @@ export function LanguageSwitcher({ className = "" }) {
       <button
         type="button"
         lang="ar"
-        className={locale === "ar" ? "selected" : ""}
+        className={twElement("button", locale === "ar" ? "selected" : "")}
         aria-pressed={locale === "ar"}
         onClick={() => setLocale("ar")}
       >
@@ -209,28 +211,28 @@ export function AppearancePreferences() {
   const { locale, setLocale, font, setFont, accent, setAccent, t } =
     usePreferences();
   return (
-    <section className="card preferences-panel">
-      <div className="preferences-panel-heading">
+    <section className={twElement("section", "card preferences-panel")}>
+      <div className={twElement("div", "preferences-panel-heading")}>
         <span>
           <Palette size={19} />
         </span>
         <div>
-          <h3>{t("Personalize your workspace")}</h3>
-          <p>{t("Make every workday feel like you.")}</p>
+          <h3 className={twElement("h3")}>{t("Personalize your workspace")}</h3>
+          <p className={twElement("p")}>{t("Make every workday feel like you.")}</p>
         </div>
         <small>
           <Check size={12} />
           {t("Auto-saved")}
         </small>
       </div>
-      <div className="preferences-section">
-        <div className="preferences-section-heading">
+      <div className={twElement("div", "preferences-section")}>
+        <div className={twElement("div", "preferences-section-heading")}>
           <Globe size={16} />
           <h4>{t("Language")}</h4>
           <span>{t("Applies to every page.")}</span>
         </div>
         <div
-          className="preferences-languages"
+          className={twElement("div", "preferences-languages")}
           role="group"
           aria-label={t("Choose language")}
         >
@@ -251,28 +253,28 @@ export function AppearancePreferences() {
             <button
               type="button"
               key={option.id}
-              className={`preferences-language ${locale === option.id ? "selected" : ""}`}
+              className={twElement("button", `preferences-language ${locale === option.id ? "selected" : ""}`)}
               aria-pressed={locale === option.id}
               onClick={() => setLocale(option.id)}
             >
               <span lang={option.id}>{option.native}</span>
               <span>
                 <strong>{t(option.label)}</strong>
-                  <p className="text-sxm">{t(option.description)}</p>
+                  <p className={twElement("p", "text-sxm")}>{t(option.description)}</p>
               </span>
               <i>{locale === option.id && <Check size={12} />}</i>
             </button>
           ))}
         </div>
       </div>
-      <div className="preferences-section">
-        <div className="preferences-section-heading">
+      <div className={twElement("div", "preferences-section")}>
+        <div className={twElement("div", "preferences-section-heading")}>
           <Type size={16} />
           <h4>{t("Font family")}</h4>
         </div>
-        <p>{t("Choose a font for your entire workspace.")}</p>
+        <p className={twElement("p")}>{t("Choose a font for your entire workspace.")}</p>
         <div
-          className="preferences-fonts"
+          className={twElement("div", "preferences-fonts")}
           role="group"
           aria-label={t("Font family")}
         >
@@ -280,7 +282,7 @@ export function AppearancePreferences() {
             <button
               type="button"
               key={choice.id}
-              className={`preferences-font ${font === choice.id ? "selected" : ""}`}
+              className={twElement("button", `preferences-font ${font === choice.id ? "selected" : ""}`)}
               aria-pressed={font === choice.id}
               onClick={() => setFont(choice.id)}
               style={{ "--font-preview": choice.family }}
@@ -290,19 +292,19 @@ export function AppearancePreferences() {
                 <i>{font === choice.id && <Check size={12} />}</i>
               </div>
               <span>{t("The way you work, your way.")}</span>
-   <p className="text-sxm">{t(choice.description)}</p>
+   <p className={twElement("p", "text-sxm")}>{t(choice.description)}</p>
             </button>
           ))}
         </div>
       </div>
-      <div className="preferences-section">
-        <div className="preferences-section-heading">
+      <div className={twElement("div", "preferences-section")}>
+        <div className={twElement("div", "preferences-section-heading")}>
           <Palette size={16} />
           <h4>{t("Color theme")}</h4>
         </div>
-        <p>{t("Choose a color that makes this space yours.")}</p>
+        <p className={twElement("p")}>{t("Choose a color that makes this space yours.")}</p>
         <div
-          className="preferences-accents"
+          className={twElement("div", "preferences-accents")}
           role="group"
           aria-label={t("Color theme")}
         >
@@ -310,27 +312,27 @@ export function AppearancePreferences() {
             <button
               type="button"
               key={choice.id}
-              className={`preferences-accent ${accent === choice.id ? "selected" : ""}`}
+              className={twElement("button", `preferences-accent ${accent === choice.id ? "selected" : ""}`)}
               aria-pressed={accent === choice.id}
               onClick={() => setAccent(choice.id)}
             >
-              <span className="preferences-swatch" aria-hidden="true">
+              <span className={twElement("span", "preferences-swatch")} aria-hidden="true">
                 {choice.colors.map((color) => (
                   <i key={color} style={{ background: color }} />
                 ))}
               </span>
               <span>
                 <strong>{t(choice.name)}</strong>
-                <p className="text-sxm">{t(choice.description)}</p>
+                <p className={twElement("p", "text-sxm")}>{t(choice.description)}</p>
               </span>
-              <i className="preferences-check">
+              <i className={twElement("i", "preferences-check")}>
                 {accent === choice.id && <Check size={12} />}
               </i>
             </button>
           ))}
         </div>
       </div>
-      <div className="preferences-panel-footer">
+      <div className={twElement("div", "preferences-panel-footer")}>
         <Check size={13} />
         {t("Saved automatically on this browser.")}
       </div>

@@ -1,4 +1,5 @@
 "use client";
+import { tw, twElement } from '@/lib/tailwind';
 
 import { useRouter, usePathname } from "next/navigation";
 import Link from "next/link";
@@ -137,10 +138,10 @@ const initials = (n) =>
     .map((x) => x[0])
     .join("")
     .slice(0, 2) || "HR";
-function Avatar({ name, color = "peach", small = false, photoUrl }) {
+function Avatar({ name, color = "peach", small = false, photoUrl, className = "" }) {
   const { t } = usePreferences();
   return (
-    <span className={`avatar ${color} ${small ? "small" : ""}`}>
+    <span className={twElement("span", `avatar ${color} ${small ? "small" : ""} ${className}`)}>
       {photoUrl ? (
         <img src={photoUrl} alt={`${name} profile photo`} />
       ) : (
@@ -153,7 +154,7 @@ function Badge({ children }) {
   const { t } = usePreferences();
   return (
     <span
-      className={`badge ${["Approved", "Full-time", "Completed", "Present", "Open", "Paid"].includes(children) ? "positive" : ["Pending", "In progress", "On leave"].includes(children) ? "warning" : "neutral"}`}
+      className={twElement("span", `badge ${["Approved", "Full-time", "Completed", "Present", "Open", "Paid"].includes(children) ? "positive" : ["Pending", "In progress", "On leave"].includes(children) ? "warning" : "neutral"}`)}
     >
       <i />
       {t(children)}
@@ -922,11 +923,11 @@ export default function HRApp({ children }) {
   function employeeTable(compact = false) {
     const rows = compact ? employees.slice(0, viewAll ? 100 : 4) : employees;
     return (
-      <div className="table-scroll">
-        <table>
-          <thead>
-            <tr>
-              <th>
+      <div className={twElement("div", "table-scroll")}>
+        <table className={twElement("table")}>
+          <thead className={twElement("thead")}>
+            <tr className={twElement("tr")}>
+              <th className={twElement("th")}>
                 <input
                   aria-label={t("Select all visible employees")}
                   type="checkbox"
@@ -935,30 +936,30 @@ export default function HRApp({ children }) {
                       .querySelectorAll(".employee-select")
                       .forEach((el) => (el.checked = e.target.checked));
                   }}
-                />
+                 className={twElement("input")}/>
               </th>
-              <th>
+              <th className={twElement("th")}>
                 {t("Employee")}
                 <ChevronDown size={12} />
               </th>
-              <th>{t("Department")}</th>
-              <th>{t("Employment")}</th>
-              <th>{t("Location")}</th>
-              <th />
+              <th className={twElement("th")}>{t("Department")}</th>
+              <th className={twElement("th")}>{t("Employment")}</th>
+              <th className={twElement("th")}>{t("Location")}</th>
+              <th  className={twElement("th")}/>
             </tr>
           </thead>
           <tbody>
             {rows.map((e) => (
-              <tr key={e.id}>
-                <td>
+              <tr key={e.id} className={twElement("tr")}>
+                <td className={twElement("td")}>
                   <input
-                    className="employee-select"
+                    className={twElement("input", "employee-select")}
                     aria-label={`Select ${e.name}`}
                     type="checkbox"
                   />
                 </td>
-                <td>
-                  <div className="person">
+                <td className={twElement("td")}>
+                  <div className={twElement("div", "person")}>
                     <Avatar
                       name={e.name}
                       color={e.color}
@@ -966,7 +967,7 @@ export default function HRApp({ children }) {
                     />
                     <div>
                       <Link
-                        className="record-name-link"
+                        className={tw("record-name-link")}
                         href={profilePath(e.id)}
                       >
                         {e.name}
@@ -977,19 +978,19 @@ export default function HRApp({ children }) {
                     </div>
                   </div>
                 </td>
-                <td>{e.department}</td>
-                <td>
+                <td className={twElement("td")}>{e.department}</td>
+                <td className={twElement("td")}>
                   <Badge>{e.status}</Badge>
                 </td>
-                <td>
-                  <span className="location">
+                <td className={twElement("td")}>
+                  <span className={twElement("span", "location")}>
                     <MapPin size={12} />
                     {e.location}
                   </span>
                 </td>
-                <td>
+                <td className={twElement("td")}>
                   <button
-                    className="icon-button"
+                    className={twElement("button", "icon-button")}
                     aria-label={`View profile pass for ${e.name}`}
                     title={t("Profile pass")}
                     onClick={() =>
@@ -1002,7 +1003,7 @@ export default function HRApp({ children }) {
                     <QrCode size={16} />
                   </button>
                   <button
-                    className="icon-button"
+                    className={twElement("button", "icon-button")}
                     aria-label={`Manage ${e.name}`}
                     onClick={() =>
                       setModal({
@@ -1019,7 +1020,7 @@ export default function HRApp({ children }) {
           </tbody>
         </table>
         {!rows.length && (
-          <div className="empty">{t("No employees match your search.")}</div>
+          <div className={twElement("div", "empty")}>{t("No employees match your search.")}</div>
         )}
       </div>
     );
@@ -1106,7 +1107,7 @@ export default function HRApp({ children }) {
     defaultValue = "",
   ) {
     return (
-      <label className="field" key={name}>
+      <label className={twElement("label", "field")} key={name}>
         {t(label)}
         {options ? (
           <select
@@ -1114,7 +1115,7 @@ export default function HRApp({ children }) {
             aria-label={label}
             defaultValue={modal?.record?.[name] || defaultValue}
             required
-          >
+           className={twElement("select")}>
             {options.map((v) => (
               <option key={v} value={v}>
                 {t(v)}
@@ -1127,7 +1128,7 @@ export default function HRApp({ children }) {
             defaultValue={modal?.record?.[name] || defaultValue}
             required
             rows={3}
-          />
+           className={twElement("textarea")}/>
         ) : (
           <input
             name={name}
@@ -1137,7 +1138,7 @@ export default function HRApp({ children }) {
             maxLength={200}
             defaultValue={modal?.record?.[name] ?? defaultValue}
             required
-          />
+           className={twElement("input")}/>
         )}
       </label>
     );
@@ -1209,30 +1210,30 @@ export default function HRApp({ children }) {
       />
     );
   return (
-    <div className="app-shell">
-      <aside className={`sidebar ${mobile ? "open" : ""}`}>
+    <div className={twElement("div", "app-shell")}>
+      <aside className={twElement("aside", `sidebar ${mobile ? "open" : ""}`)}>
         <a
-          className="brand"
+          className={twElement("a", "brand")}
           href="#"
           onClick={(e) => {
             e.preventDefault();
             navigate("Overview");
           }}
         >
-          <span className="brand-mark">
+          <span className={twElement("span", "brand-mark")}>
             <span />
             <span />
             <span />
             <span />
           </span>
-          people<span className="brand-os">os</span>
-          <span className="brand-dot">®</span>
+          people<span className={twElement("span", "brand-os")}>os</span>
+          <span className={twElement("span", "brand-dot")}>®</span>
         </a>
         <button
-          className="workspace"
+          className={twElement("button", "workspace")}
           onClick={() => navigate(isOwner ? "Workspace" : "Settings")}
         >
-          <span className="workspace-icon">
+          <span className={twElement("span", "workspace-icon")}>
             <Building2 size={19} />
           </span>
           <span>
@@ -1241,14 +1242,14 @@ export default function HRApp({ children }) {
           </span>
           <ChevronDown size={15} />
         </button>
-        <span className="nav-label">{t("WORKSPACE")}</span>
+        <span className={twElement("span", "nav-label")}>{t("WORKSPACE")}</span>
         <nav>
           {nav
             .filter(([label]) => pages.includes(label))
             .map(([label, Icon]) => (
               <button
                 key={label}
-                className={`nav-item ${page === label ? "active" : ""}`}
+                className={twElement("button", `nav-item ${page === label ? "active" : ""}`)}
                 onClick={() => navigate(label)}
               >
                 <Icon size={18} />
@@ -1256,13 +1257,13 @@ export default function HRApp({ children }) {
                 {label === "Time off" && pending.length > 0 && (
                   <b>{pending.length}</b>
                 )}
-                {label === "Recruitment" && <span className="nav-dot" />}
+                {label === "Recruitment" && <span className={twElement("span", "nav-dot")} />}
               </button>
             ))}
         </nav>
-        <span className="nav-label tools-label">{t("ORGANIZATION")}</span>
+        <span className={twElement("span", "nav-label tools-label")}>{t("ORGANIZATION")}</span>
         <button
-          className={`nav-item ${page === "Announcements" ? "active" : ""}`}
+          className={twElement("button", `nav-item ${page === "Announcements" ? "active" : ""}`)}
           onClick={() => navigate("Announcements")}
         >
           <Mail size={18} />
@@ -1270,7 +1271,7 @@ export default function HRApp({ children }) {
         </button>
         {isOwner && (
           <button
-            className={`nav-item ${page === "Workspace" ? "active" : ""}`}
+            className={twElement("button", `nav-item ${page === "Workspace" ? "active" : ""}`)}
             onClick={() => navigate("Workspace")}
           >
             <Building2 size={18} />
@@ -1278,39 +1279,39 @@ export default function HRApp({ children }) {
           </button>
         )}
         <button
-          className={`nav-item ${page === "Settings" ? "active" : ""}`}
+          className={twElement("button", `nav-item ${page === "Settings" ? "active" : ""}`)}
           onClick={() => navigate("Settings")}
         >
           <Settings size={18} />
           <span>{t("Settings")}</span>
         </button>
-        <div className="sidebar-bottom">
-          {/* <div className="help-card">
-            <div className="help-icon">
+        <div className={twElement("div", "sidebar-bottom")}>
+          {/* <div className={twElement("div", "help-card")}>
+            <div className={twElement("div", "help-icon")}>
               <Heart size={18} />
             </div>
             <strong>{t("A little help goes a long way.")}</strong>
-            <p>{t("Let\u2019s make work better, together.")}</p>
+            <p className={twElement("p")}>{t("Let\u2019s make work better, together.")}</p>
             <button
               onClick={() =>
                 setModal({
                   type: "help",
                 })
               }
-            >
+             className={twElement("button")}>
               {t("Visit help center")}
               <ArrowUpRight size={14} />
             </button>
           </div> */}
           <div
-            className="theme-switch"
+            className={twElement("div", "theme-switch")}
             role="group"
             aria-label={t("Appearance")}
           >
             <button
               type="button"
               aria-pressed={!dark}
-              className={!dark ? "selected" : ""}
+              className={twElement("button", !dark ? "selected" : "")}
               onClick={() => setDark(false)}
             >
               <Sun size={15} />
@@ -1319,7 +1320,7 @@ export default function HRApp({ children }) {
             <button
               type="button"
               aria-pressed={dark}
-              className={dark ? "selected" : ""}
+              className={twElement("button", dark ? "selected" : "")}
               onClick={() => setDark(true)}
             >
               <Moon size={15} />
@@ -1327,7 +1328,7 @@ export default function HRApp({ children }) {
             </button>
           </div>
           <button
-            className="account"
+            className={twElement("button", "account")}
             onClick={() =>
               setModal({
                 type: "account",
@@ -1347,11 +1348,11 @@ export default function HRApp({ children }) {
           </button>
         </div>
       </aside>
-      <div className="main-shell">
-        <header className="topbar">
-          <div className="breadcrumb">
+      <div className={twElement("div", "main-shell")}>
+        <header className={twElement("header", "topbar")}>
+          <div className={twElement("div", "breadcrumb")}>
             <button
-              className="mobile-menu icon-button"
+              className={twElement("button", "mobile-menu icon-button")}
               onClick={() => setMobile(!mobile)}
               aria-label={t("Toggle menu")}
             >
@@ -1402,10 +1403,10 @@ export default function HRApp({ children }) {
               </ol>
             </nav>
           </div>
-          <div className="top-actions">
+          <div className={twElement("div", "top-actions")}>
             <LanguageSwitcher />
             <button
-              className="icon-button header-profile-scanner"
+              className={twElement("button", "icon-button header-profile-scanner")}
               aria-label={t("Scan employee profile")}
               title={t("Scan employee profile")}
               onClick={() =>
@@ -1418,7 +1419,7 @@ export default function HRApp({ children }) {
             </button>
             <button
               type="button"
-              className="icon-button header-theme-toggle"
+              className={twElement("button", "icon-button header-theme-toggle")}
               aria-label={t(
                 dark ? "Switch to light mode" : "Switch to dark mode",
               )}
@@ -1427,14 +1428,14 @@ export default function HRApp({ children }) {
             >
               {dark ? <Sun size={18} /> : <Moon size={18} />}
             </button>
-            <span className="live-status">
+            <span className={twElement("span", "live-status")}>
               <i />
               {cloud
                 ? t(roleNames[user?.role])
                 : `${t(roleNames[user?.role])} ${t("Demo")}`}
             </span>
             <button
-              className="icon-button"
+              className={twElement("button", "icon-button")}
               aria-label={t("Help center")}
               onClick={() =>
                 setModal({
@@ -1449,9 +1450,9 @@ export default function HRApp({ children }) {
               onRead={inbox.markRead}
               onNavigate={navigate}
             />
-            <span className="top-divider" />
+            <span className={twElement("span", "top-divider")} />
             <button
-              className="avatar-button"
+              className={twElement("button", "avatar-button")}
               aria-label={t("Your account")}
               onClick={() =>
                 setModal({
@@ -1468,30 +1469,30 @@ export default function HRApp({ children }) {
             </button>
           </div>
         </header>
-        <main>
-          {/* <div className="workspace-context">
+        <main className={twElement("main")}>
+          {/* <div className={twElement("div", "workspace-context")}>
             <span>
               <Building2 size={12} />
               {cloud ? workspace.name : settings.company}
             </span>
-            <span className="permission-pill">
+            <span className={twElement("span", "permission-pill")}>
               <ShieldCheck size={11} />
               {t(roleNames[user.role])}
             </span>
             {!cloud && (
-              <span className="demo-context">
+              <span className={twElement("span", "demo-context")}>
                 {t("Demo preview \xB7 sample records")}
               </span>
             )}
-            <button onClick={logout}>
+            <button onClick={logout} className={twElement("button")}>
               <LogOut size={12} />
               {t(cloud ? "Sign out" : "Switch demo role")}
             </button>
           </div> */}
-          <div className="page-heading">
+          <div className={twElement("div", "page-heading")}>
             <div>
-              {/* <div className="eyebrow">{t("YOUR PEOPLE. YOUR WORKPLACE.")}</div> */}
-              <h1>
+              {/* <div className={twElement("div", "eyebrow")}>{t("YOUR PEOPLE. YOUR WORKPLACE.")}</div> */}
+              <h1 className={twElement("h1")}>
                 {isDetail ? (
                   detailTitle
                 ) : page === "Overview" ? (
@@ -1505,11 +1506,11 @@ export default function HRApp({ children }) {
                 ) : (
                   t(page)
                 )}
-                <span className="greeting-dot">
+                <span className={twElement("span", "greeting-dot")}>
                   {t(!isDetail && page === "Overview" ? "." : "")}
                 </span>
               </h1>
-              <p>
+              <p className={twElement("p")}>
                 {isDetail
                   ? t(
                       profileId || selfProfile
@@ -1539,10 +1540,10 @@ export default function HRApp({ children }) {
                     )}
               </p>
             </div>
-            <div className="heading-actions">
+            <div className={twElement("div", "heading-actions")}>
               {isDetail ? null : page === "Overview" ? (
                 <>
-                  <span className="today">
+                  <span className={twElement("span", "today")}>
                     <CalendarDays size={15} />
                     {dateLabel}
                   </span>
@@ -1664,10 +1665,10 @@ export default function HRApp({ children }) {
             (isDetail &&
               detailState.path === routePath &&
               detailState.error) ? (
-            <div className="card workspace-error" role="alert">
+            <div className={twElement("div", "card workspace-error")} role="alert">
               <ShieldCheck size={30} />
-              <h2>{t("Workspace unavailable")}</h2>
-              <p>{loadError || detailState.error}</p>
+              <h2 className={twElement("h2")}>{t("Workspace unavailable")}</h2>
+              <p className={twElement("p")}>{loadError || detailState.error}</p>
               <Button onClick={() => setRefreshKey((k) => k + 1)}>
                 <RefreshCw size={14} />
                 {t("Try again")}
@@ -1749,7 +1750,7 @@ export default function HRApp({ children }) {
               {page === "Overview" && isAdmin && (
                 <>
                   {/* <motion.div
-                    className="welcome-banner"
+                    className={tw("welcome-banner")}
                     initial={{
                       opacity: 0,
                       y: 10,
@@ -1759,44 +1760,44 @@ export default function HRApp({ children }) {
                       y: 0,
                     }}
                   >
-                    <Spotlight className="people-spotlight" fill="#ffb08a" />
-                    <div className="banner-content">
-                      <span className="banner-pill">
+                    <Spotlight className={tw("people-spotlight")} fill="#ffb08a" />
+                    <div className={twElement("div", "banner-content")}>
+                      <span className={twElement("span", "banner-pill")}>
                         <span />
                         {t("A WORKPLACE THAT WORKS FOR EVERYONE")}
                       </span>
-                      <h2>
+                      <h2 className={twElement("h2")}>
                         {t("Great teams start")}
                         <br />
                         {t("with happy people.")}
                       </h2>
-                      <p>
+                      <p className={twElement("p")}>
                         {t("Less paperwork. More people work.")}
                         <br />
                         {t("Your entire workplace, connected in one place.")}
                       </p>
-                      <button onClick={() => navigate("Employees")}>
+                      <button onClick={() => navigate("Employees")} className={twElement("button")}>
                         {t("Meet your people")}
                         <ArrowRight size={16} />
                       </button>
                     </div>
-                    <div className="banner-art" aria-hidden="true">
-                      <div className="art-orbit orbit-one" />
-                      <div className="art-orbit orbit-two" />
-                      <div className="art-orbit orbit-three" />
-                      <div className="art-dot dot-one" />
-                      <div className="art-dot dot-two" />
-                      <div className="floating-profile profile-one">
-                        <span className="emoji-person">👩🏻‍💻</span>
+                    <div className={twElement("div", "banner-art")} aria-hidden="true">
+                      <div className={twElement("div", "art-orbit orbit-one")} />
+                      <div className={twElement("div", "art-orbit orbit-two")} />
+                      <div className={twElement("div", "art-orbit orbit-three")} />
+                      <div className={twElement("div", "art-dot dot-one")} />
+                      <div className={twElement("div", "art-dot dot-two")} />
+                      <div className={twElement("div", "floating-profile profile-one")}>
+                        <span className={twElement("span", "emoji-person")}>👩🏻‍💻</span>
                       </div>
-                      <div className="floating-profile profile-two">
-                        <span className="emoji-person">👨🏽‍💼</span>
+                      <div className={twElement("div", "floating-profile profile-two")}>
+                        <span className={twElement("span", "emoji-person")}>👨🏽‍💼</span>
                       </div>
-                      <div className="floating-profile profile-three">
-                        <span className="emoji-person">👩🏾‍🦱</span>
+                      <div className={twElement("div", "floating-profile profile-three")}>
+                        <span className={twElement("span", "emoji-person")}>👩🏾‍🦱</span>
                       </div>
                       <motion.div
-                        className="happy-card"
+                        className={tw("happy-card")}
                         animate={{
                           y: [0, -5, 0],
                         }}
@@ -1805,19 +1806,19 @@ export default function HRApp({ children }) {
                           repeat: Infinity,
                         }}
                       >
-                        <span className="happy-icon">
+                        <span className={twElement("span", "happy-icon")}>
                           <Heart size={18} fill="currentColor" />
                         </span>
                         <div>
                           <strong>{t("People first. Always.")}</strong>
                           <span>{t("A little care. A big difference.")}</span>
                         </div>
-                        <span className="sparkle">✦</span>
+                        <span className={twElement("span", "sparkle")}>✦</span>
                       </motion.div>
-                      <div className="tiny-sparkle">✦</div>
+                      <div className={twElement("div", "tiny-sparkle")}>✦</div>
                     </div>
                   </motion.div> */}
-                  <div className="stats-grid">
+                  <div className={twElement("div", "stats-grid")}>
                     {[
                       {
                         label: "Total employees",
@@ -1864,23 +1865,23 @@ export default function HRApp({ children }) {
                         sub: "Find your next great hire",
                       },
                     ].map((s, i) => (
-                      <AnimatedCard className="stat-card" key={s.label}>
-                        <div className="stat-top">
+                      <AnimatedCard className={tw("stat-card")} key={s.label}>
+                        <div className={twElement("div", "stat-top")}>
                           <span>{t(s.label)}</span>
-                          <span className={`stat-icon ${s.color}`}>
+                          <span className={twElement("span", `stat-icon ${s.color}`)}>
                             <s.icon size={17} />
                           </span>
                         </div>
-                        <div className="stat-value">
+                        <div className={twElement("div", "stat-value")}>
                           <AnimatedNumber
                             value={String(s.value).padStart(2, "0")}
                           />
-                          <span className="stat-change">
+                          <span className={twElement("span", "stat-change")}>
                             <ArrowUpRight size={12} />
                             {t(s.change)}
                           </span>
                         </div>
-                        <p>{t(s.sub)}</p>
+                        <p className={twElement("p")}>{t(s.sub)}</p>
                       </AnimatedCard>
                     ))}
                   </div>
@@ -1890,32 +1891,32 @@ export default function HRApp({ children }) {
                     compliance={data.compliance}
                     compensation={data.compensation}
                   />
-                  <div className="dashboard-middle">
+                  <div className={twElement("div", "dashboard-middle")}>
                     <TeamGrowth
                       employees={data.employees}
                       isDemo={!cloud}
                       onViewReport={() => navigate("Employees")}
                     />
-                    <section className="card requests-card">
-                      <div className="card-heading">
+                    <section className={twElement("section", "card requests-card")}>
+                      <div className={twElement("div", "card-heading")}>
                         <div>
-                          <h3>
+                          <h3 className={twElement("h3")}>
                             {t("Needs your attention")}
-                            <span className="count-pill">{pending.length}</span>
+                            <span className={twElement("span", "count-pill")}>{pending.length}</span>
                           </h3>
-                          <p>{t("A few things could use your okay.")}</p>
+                          <p className={twElement("p")}>{t("A few things could use your okay.")}</p>
                         </div>
                         <button
                           aria-label={t("Open all requests")}
-                          className="icon-button"
+                          className={twElement("button", "icon-button")}
                           onClick={() => navigate("Time off")}
                         >
                           <Ellipsis size={19} />
                         </button>
                       </div>
-                      <div className="request-list">
+                      <div className={twElement("div", "request-list")}>
                         {pending.slice(0, 3).map((r, i) => (
-                          <div className="request-preview" key={r.id}>
+                          <div className={twElement("div", "request-preview")} key={r.id}>
                             <Avatar
                               name={r.name}
                               color={i ? "blue" : "pink"}
@@ -1926,7 +1927,7 @@ export default function HRApp({ children }) {
                             />
                             <div>
                               <strong>{r.name}</strong>
-                              <p>
+                              <p className={twElement("p")}>
                                 {r.type}{" "}
                                 <span>
                                   ·{" "}
@@ -1941,10 +1942,10 @@ export default function HRApp({ children }) {
                                   )}
                                 </span>
                               </p>
-                              <span className="request-reason">{r.reason}</span>
+                              <span className={twElement("span", "request-reason")}>{r.reason}</span>
                             </div>
                             <div
-                              className="approval-actions"
+                              className={twElement("div", "approval-actions")}
                               style={
                                 !isAdmin
                                   ? {
@@ -1961,11 +1962,11 @@ export default function HRApp({ children }) {
                                     status: "Declined",
                                   })
                                 }
-                              >
+                               className={twElement("button")}>
                                 <X size={14} />
                               </button>
                               <button
-                                className="approve"
+                                className={twElement("button", "approve")}
                                 aria-label={`Approve ${r.name}'s request`}
                                 onClick={() =>
                                   save("requests", {
@@ -1980,7 +1981,7 @@ export default function HRApp({ children }) {
                           </div>
                         ))}
                         {!pending.length && (
-                          <div className="all-caught">
+                          <div className={twElement("div", "all-caught")}>
                             <CheckCheck size={30} />
                             <strong>{t("All caught up!")}</strong>
                             <span>{t("Your team is in good hands.")}</span>
@@ -1988,7 +1989,7 @@ export default function HRApp({ children }) {
                         )}
                       </div>
                       <button
-                        className="card-bottom-link"
+                        className={twElement("button", "card-bottom-link")}
                         onClick={() => navigate("Time off")}
                       >
                         {t("View all requests")}
@@ -1996,35 +1997,35 @@ export default function HRApp({ children }) {
                       </button>
                     </section>
                   </div>
-                  <div className="dashboard-bottom">
-                    <section className="card employee-card">
-                      <div className="card-heading">
-                        <div className="inline-heading">
-                          <h3>{t("Employee directory")}</h3>
-                          <span className="count-pill">
+                  <div className={twElement("div", "dashboard-bottom")}>
+                    <section className={twElement("section", "card employee-card")}>
+                      <div className={twElement("div", "card-heading")}>
+                        <div className={twElement("div", "inline-heading")}>
+                          <h3 className={twElement("h3")}>{t("Employee directory")}</h3>
+                          <span className={twElement("span", "count-pill")}>
                             {data.employees.length} people
                           </span>
                         </div>
                         <button
-                          className="text-link"
+                          className={twElement("button", "text-link")}
                           onClick={() => navigate("Employees")}
                         >
                           {t("View all employees")}
                           <ArrowUpRight size={14} />
                         </button>
                       </div>
-                      <div className="directory-tools">
-                        <label className="search-box">
+                      <div className={twElement("div", "directory-tools")}>
+                        <label className={twElement("label", "search-box")}>
                           <Search size={15} />
                           <input
                             placeholder={t("Search employees...")}
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                          />
+                           className={twElement("input")}/>
                           <span>⌘ K</span>
                         </label>
                         <select
-                          className="mini-select"
+                          className={twElement("select", "mini-select")}
                           value={filter}
                           onChange={(e) => setFilter(e.target.value)}
                         >
@@ -2038,12 +2039,12 @@ export default function HRApp({ children }) {
                       </div>
                       {employeeTable(true)}
                     </section>
-                    <section className="card culture-card">
-                      <div className="card-heading">
-                        <h3>{t("Around the office")}</h3>
-                        <span className="little-sparkle">✧</span>
+                    <section className={twElement("section", "card culture-card")}>
+                      <div className={twElement("div", "card-heading")}>
+                        <h3 className={twElement("h3")}>{t("Around the office")}</h3>
+                        <span className={twElement("span", "little-sparkle")}>✧</span>
                       </div>
-                      <div className="culture-illustration">
+                      <div className={twElement("div", "culture-illustration")}>
                         <span>☕</span>
                         <i />
                         <span>🌿</span>
@@ -2053,19 +2054,19 @@ export default function HRApp({ children }) {
                           <b>{t("great energy.")}</b>
                         </div>
                       </div>
-                      <div className="culture-copy">
-                        <span className="culture-category">
+                      <div className={twElement("div", "culture-copy")}>
+                        <span className={twElement("span", "culture-category")}>
                           {t("CULTURE & CONNECTION")}
                         </span>
-                        <h3>
+                        <h3 className={twElement("h3")}>
                           {data.announcements[0]?.title ||
                             "Make room for connection"}
                         </h3>
-                        <p>
+                        <p className={twElement("p")}>
                           {data.announcements[0]?.body ||
                             "Share a team update to get the conversation started."}
                         </p>
-                        <button onClick={() => navigate("Announcements")}>
+                        <button onClick={() => navigate("Announcements")} className={twElement("button")}>
                           {t("See what\u2019s happening")}
                           <ArrowRight size={14} />
                         </button>
@@ -2122,26 +2123,26 @@ export default function HRApp({ children }) {
                 />
               )}
               {page === "Employees" && (
-                <section className="card">
-                  <div className="card-heading">
-                    <div className="inline-heading">
-                      <h3>{t("All employees")}</h3>
-                      <span className="count-pill">
+                <section className={twElement("section", "card")}>
+                  <div className={twElement("div", "card-heading")}>
+                    <div className={twElement("div", "inline-heading")}>
+                      <h3 className={twElement("h3")}>{t("All employees")}</h3>
+                      <span className={twElement("span", "count-pill")}>
                         {employees.length} people
                       </span>
                     </div>
                   </div>
-                  <div className="directory-tools">
-                    <label className="search-box">
+                  <div className={twElement("div", "directory-tools")}>
+                    <label className={twElement("label", "search-box")}>
                       <Search size={15} />
                       <input
                         placeholder={t("Search name, role, or department...")}
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
-                      />
+                       className={twElement("input")}/>
                     </label>
                     <select
-                      className="mini-select"
+                      className={twElement("select", "mini-select")}
                       value={filter}
                       onChange={(e) => setFilter(e.target.value)}
                     >
@@ -2154,7 +2155,7 @@ export default function HRApp({ children }) {
                     </select>
                   </div>
                   {employeeTable()}
-                  <div className="table-footer">
+                  <div className={twElement("div", "table-footer")}>
                     {t("Showing")}
                     {employees.length}
                     {t("employees")}
@@ -2164,7 +2165,7 @@ export default function HRApp({ children }) {
               )}
               {page === "Time off" && (
                 <>
-                  <div className="summary-strip">
+                  <div className={twElement("div", "summary-strip")}>
                     <div>
                       <span>{t("Pending approval")}</span>
                       <strong>{pending.length}</strong>
@@ -2186,9 +2187,9 @@ export default function HRApp({ children }) {
                       </strong>
                     </div>
                   </div>
-                  <section className="card">
-                    <div className="card-heading">
-                      <h3>{t("Time off requests")}</h3>
+                  <section className={twElement("section", "card")}>
+                    <div className={twElement("div", "card-heading")}>
+                      <h3 className={twElement("h3")}>{t("Time off requests")}</h3>
                       <Button
                         variant="outline"
                         size="sm"
@@ -2198,22 +2199,22 @@ export default function HRApp({ children }) {
                         {t("Export")}
                       </Button>
                     </div>
-                    <div className="table-scroll">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>{t("Employee")}</th>
-                            <th>{t("Leave type")}</th>
-                            <th>{t("Dates")}</th>
-                            <th>{t("Status")}</th>
-                            <th>{t("Actions")}</th>
+                    <div className={twElement("div", "table-scroll")}>
+                      <table className={twElement("table")}>
+                        <thead className={twElement("thead")}>
+                          <tr className={twElement("tr")}>
+                            <th className={twElement("th")}>{t("Employee")}</th>
+                            <th className={twElement("th")}>{t("Leave type")}</th>
+                            <th className={twElement("th")}>{t("Dates")}</th>
+                            <th className={twElement("th")}>{t("Status")}</th>
+                            <th className={twElement("th")}>{t("Actions")}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {data.requests.map((r) => (
-                            <tr key={r.id}>
-                              <td>
-                                <div className="person">
+                            <tr key={r.id} className={twElement("tr")}>
+                              <td className={twElement("td")}>
+                                <div className={twElement("div", "person")}>
                                   <Avatar
                                     name={r.name}
                                     color="pink"
@@ -2225,7 +2226,7 @@ export default function HRApp({ children }) {
                                   />
                                   <div>
                                     <Link
-                                      className="record-name-link"
+                                      className={tw("record-name-link")}
                                       href={recordPath("requests", r.id)}
                                     >
                                       {r.name}
@@ -2234,15 +2235,15 @@ export default function HRApp({ children }) {
                                   </div>
                                 </div>
                               </td>
-                              <td>{r.type}</td>
-                              <td>
+                              <td className={twElement("td")}>{r.type}</td>
+                              <td className={twElement("td")}>
                                 {r.from} → {r.to}
                               </td>
-                              <td>
+                              <td className={twElement("td")}>
                                 <Badge>{r.status}</Badge>
                               </td>
-                              <td>
-                                <div className="row-actions">
+                              <td className={twElement("td")}>
+                                <div className={twElement("div", "row-actions")}>
                                   {r.status === "Pending" && isAdmin && (
                                     <>
                                       <Button
@@ -2274,7 +2275,7 @@ export default function HRApp({ children }) {
                                   {(isAdmin || r.status === "Pending") && (
                                     <button
                                       aria-label={t("Edit request")}
-                                      className="icon-button"
+                                      className={twElement("button", "icon-button")}
                                       onClick={() =>
                                         setModal({
                                           type: "request",
@@ -2292,7 +2293,7 @@ export default function HRApp({ children }) {
                         </tbody>
                       </table>
                       {!data.requests.length && (
-                        <div className="empty">
+                        <div className={twElement("div", "empty")}>
                           {t(
                             "No time off requests yet. Make your first request above.",
                           )}
@@ -2304,14 +2305,14 @@ export default function HRApp({ children }) {
               )}
               {page === "Recruitment" && (
                 <>
-                  <div className="section-intro">
-                    <span className="count-pill">
+                  <div className={twElement("div", "section-intro")}>
+                    <span className={twElement("span", "count-pill")}>
                       {data.jobs.filter((j) => j.status === "Open").length}
                       {t("open positions")}
                     </span>
-                    <p>{t("The next chapter starts with the right people.")}</p>
+                    <p className={twElement("p")}>{t("The next chapter starts with the right people.")}</p>
                   </div>
-                  <div className="job-grid">
+                  <div className={twElement("div", "job-grid")}>
                     {data.jobs.map((j, i) => (
                       <motion.section
                         initial={{
@@ -2325,33 +2326,33 @@ export default function HRApp({ children }) {
                         transition={{
                           delay: i * 0.05,
                         }}
-                        className="card job-card"
+                        className={tw("card job-card")}
                         key={j.id}
                       >
-                        <div className="job-top">
+                        <div className={twElement("div", "job-top")}>
                           <span
-                            className={`job-icon ${["purple", "blue", "peach"][i % 3]}`}
+                            className={twElement("span", `job-icon ${["purple", "blue", "peach"][i % 3]}`)}
                           >
                             <BriefcaseBusiness size={24} />
                           </span>
                           <Badge>{j.status}</Badge>
                         </div>
-                        <span className="eyebrow">{j.department}</span>
-                        <h2>
+                        <span className={twElement("span", "eyebrow")}>{j.department}</span>
+                        <h2 className={twElement("h2")}>
                           <Link
-                            className="record-name-link"
+                            className={tw("record-name-link")}
                             href={recordPath("jobs", j.id)}
                           >
                             {j.title}
                           </Link>
                         </h2>
-                        <p>
+                        <p className={twElement("p")}>
                           <MapPin size={14} />
                           {j.location}
                           <span>·</span>
                           {j.type}
                         </p>
-                        <div className="job-applicants">
+                        <div className={twElement("div", "job-applicants")}>
                           <Users size={16} />
                           <strong>{j.applicants}</strong>
                           {t("applicants")}
@@ -2367,7 +2368,7 @@ export default function HRApp({ children }) {
                     ))}
                   </div>
                   {!data.jobs.length && (
-                    <div className="card empty">
+                    <div className={twElement("div", "card empty")}>
                       {t("No positions yet. Post your first job.")}
                     </div>
                   )}
@@ -2375,7 +2376,7 @@ export default function HRApp({ children }) {
               )}
               {page === "Payroll" && (
                 <>
-                  <div className="summary-strip">
+                  <div className={twElement("div", "summary-strip")}>
                     <div>
                       <span>{t("Annual base compensation")}</span>
                       <strong>
@@ -2402,11 +2403,11 @@ export default function HRApp({ children }) {
                       <strong>{data.employees.length}</strong>
                     </div>
                   </div>
-                  <section className="card">
-                    <div className="card-heading">
+                  <section className={twElement("section", "card")}>
+                    <div className={twElement("div", "card-heading")}>
                       <div>
-                        <h3>{t("Compensation register")}</h3>
-                        <p>
+                        <h3 className={twElement("h3")}>{t("Compensation register")}</h3>
+                        <p className={twElement("p")}>
                           {t(
                             "Base salaries in USD. Edit compensation through employee profiles.",
                           )}
@@ -2421,22 +2422,22 @@ export default function HRApp({ children }) {
                         {t("Export register")}
                       </Button>
                     </div>
-                    <div className="table-scroll">
-                      <table>
-                        <thead>
-                          <tr>
-                            <th>{t("Employee")}</th>
-                            <th>{t("Department")}</th>
-                            <th>{t("Annual base")}</th>
-                            <th>{t("Monthly base")}</th>
-                            <th>{t("Manage")}</th>
+                    <div className={twElement("div", "table-scroll")}>
+                      <table className={twElement("table")}>
+                        <thead className={twElement("thead")}>
+                          <tr className={twElement("tr")}>
+                            <th className={twElement("th")}>{t("Employee")}</th>
+                            <th className={twElement("th")}>{t("Department")}</th>
+                            <th className={twElement("th")}>{t("Annual base")}</th>
+                            <th className={twElement("th")}>{t("Monthly base")}</th>
+                            <th className={twElement("th")}>{t("Manage")}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {data.employees.map((e) => (
-                            <tr key={e.id}>
-                              <td>
-                                <div className="person">
+                            <tr key={e.id} className={twElement("tr")}>
+                              <td className={twElement("td")}>
+                                <div className={twElement("div", "person")}>
                                   <Avatar
                                     name={e.name}
                                     color={e.color}
@@ -2445,15 +2446,15 @@ export default function HRApp({ children }) {
                                   <strong>{e.name}</strong>
                                 </div>
                               </td>
-                              <td>{e.department}</td>
-                              <td>${Number(e.salary || 0).toLocaleString()}</td>
-                              <td>
+                              <td className={twElement("td")}>{e.department}</td>
+                              <td className={twElement("td")}>${Number(e.salary || 0).toLocaleString()}</td>
+                              <td className={twElement("td")}>
                                 $
                                 {Math.round(
                                   Number(e.salary || 0) / 12,
                                 ).toLocaleString()}
                               </td>
-                              <td>
+                              <td className={twElement("td")}>
                                 <Button
                                   size="sm"
                                   variant="outline"
@@ -2468,7 +2469,7 @@ export default function HRApp({ children }) {
                       </table>
                     </div>
                   </section>
-                  <p className="footnote">
+                  <p className={twElement("p", "footnote")}>
                     {t(
                       "Compensation planning only. Payment processing and tax calculations are not connected.",
                     )}
@@ -2476,27 +2477,27 @@ export default function HRApp({ children }) {
                 </>
               )}
               {page === "Performance" && (
-                <section className="card">
-                  <div className="card-heading">
-                    <h3>{t("Performance reviews")}</h3>
-                    <span className="count-pill">Q4 2026</span>
+                <section className={twElement("section", "card")}>
+                  <div className={twElement("div", "card-heading")}>
+                    <h3 className={twElement("h3")}>{t("Performance reviews")}</h3>
+                    <span className={twElement("span", "count-pill")}>Q4 2026</span>
                   </div>
-                  <div className="table-scroll">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>{t("Employee")}</th>
-                          <th>{t("Review cycle")}</th>
-                          <th>{t("Rating / 5")}</th>
-                          <th>{t("Status")}</th>
-                          <th />
+                  <div className={twElement("div", "table-scroll")}>
+                    <table className={twElement("table")}>
+                      <thead className={twElement("thead")}>
+                        <tr className={twElement("tr")}>
+                          <th className={twElement("th")}>{t("Employee")}</th>
+                          <th className={twElement("th")}>{t("Review cycle")}</th>
+                          <th className={twElement("th")}>{t("Rating / 5")}</th>
+                          <th className={twElement("th")}>{t("Status")}</th>
+                          <th  className={twElement("th")}/>
                         </tr>
                       </thead>
                       <tbody>
                         {data.reviews.map((r) => (
-                          <tr key={r.id}>
-                            <td>
-                              <div className="person">
+                          <tr key={r.id} className={twElement("tr")}>
+                            <td className={twElement("td")}>
+                              <div className={twElement("div", "person")}>
                                 <Avatar
                                   name={r.name}
                                   color="purple"
@@ -2509,14 +2510,14 @@ export default function HRApp({ children }) {
                                 <strong>{r.name}</strong>
                               </div>
                             </td>
-                            <td>{r.cycle}</td>
-                            <td>
-                              <span className="rating">★ {r.score}</span>
+                            <td className={twElement("td")}>{r.cycle}</td>
+                            <td className={twElement("td")}>
+                              <span className={twElement("span", "rating")}>★ {r.score}</span>
                             </td>
-                            <td>
+                            <td className={twElement("td")}>
                               <Badge>{r.status}</Badge>
                             </td>
-                            <td>
+                            <td className={twElement("td")}>
                               <Button
                                 size="sm"
                                 variant="outline"
@@ -2530,7 +2531,7 @@ export default function HRApp({ children }) {
                       </tbody>
                     </table>
                     {!data.reviews.length && (
-                      <div className="empty">
+                      <div className={twElement("div", "empty")}>
                         {t("Create a review to start a growth conversation.")}
                       </div>
                     )}
@@ -2567,7 +2568,7 @@ export default function HRApp({ children }) {
                           onUploaded={(url) => photoUploaded(myProfile, url)}
                         />
                       ) : (
-                        <span className="footnote">
+                        <span className={tw("footnote")}>
                           {t("Link an employee profile to upload your photo.")}
                         </span>
                       )
@@ -2605,11 +2606,11 @@ export default function HRApp({ children }) {
               )}
             </>
           )}
-          <footer>
+          <footer className={twElement("footer")}>
             <span>{t("Made for people. Built for better work.")}</span>
             <span>
               {t("PeopleOS")}
-              <span className="footer-dot">✦</span>
+              <span className={twElement("span", "footer-dot")}>✦</span>
               {t("Your people, at the center.")}
             </span>
           </footer>
@@ -2620,15 +2621,29 @@ export default function HRApp({ children }) {
         onOpenChange={(open) => !open && setModal(null)}
       >
         <Dialog.Portal>
-          <Dialog.Overlay className="modal-overlay" />
-          <Dialog.Content className="modal-content">
+          <Dialog.Overlay
+            className={tw(modal?.type === "account"
+                ? "fixed inset-0 z-[60] animate-[fade-in_0.15s] bg-[#14251f62] backdrop-blur-[4px]"
+                : "modal-overlay")}
+          />
+          <Dialog.Content
+            className={tw(modal?.type === "account"
+                ? "fixed left-1/2 top-1/2 z-[61] max-h-[min(88vh,680px)] w-[min(540px,calc(100vw-28px))] -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-[18px] border border-[var(--border)] bg-[var(--surface)] px-[30px] pb-[24px] pt-[28px] shadow-[0_30px_100px_#14251f33] max-[600px]:max-h-[calc(100dvh-24px)] max-[600px]:w-[calc(100vw-24px)] max-[600px]:px-[18px] max-[600px]:pb-[18px] max-[600px]:pt-[23px]"
+                : "modal-content")}
+          >
             <Dialog.Close
-              className="modal-close icon-button"
+              className={tw(modal?.type === "account"
+                  ? "absolute right-[17px] top-[17px] inline-flex items-center justify-center rounded-[5px] p-[5px] !text-[var(--muted)] hover:!bg-[var(--hover)] hover:!text-[var(--text)]"
+                  : "modal-close icon-button")}
               aria-label={t("Close dialog")}
             >
               <X size={20} />
             </Dialog.Close>
-            <Dialog.Title>
+            <Dialog.Title
+              className={tw(modal?.type === "account"
+                  ? "pr-5 text-[23px] font-[650] tracking-[-0.7px]"
+                  : undefined)}
+            >
               {t(
                 {
                   employee: modal?.record
@@ -2663,7 +2678,11 @@ export default function HRApp({ children }) {
                 }[modal?.type],
               )}
             </Dialog.Title>
-            <Dialog.Description className="modal-description">
+            <Dialog.Description
+              className={tw(modal?.type === "account"
+                  ? "mb-[19px] mt-2 text-[13px] text-[var(--muted)] max-[600px]:mb-4 max-[600px]:max-w-[calc(100%-18px)] max-[600px]:text-[12px]"
+                  : "modal-description")}
+            >
               {t(
                 ["account", "help"].includes(modal?.type)
                   ? "Your people. Your workplace. One connected space."
@@ -2689,17 +2708,17 @@ export default function HRApp({ children }) {
                       onUploaded={(url) => photoUploaded(modal.record, url)}
                     />
                   ) : (
-                    <p className="profile-photo-note">
+                    <p className={twElement("p", "profile-photo-note")}>
                       {t(
                         "Save the employee first, then upload a profile photo from their details.",
                       )}
                     </p>
                   ))}
-                <div className="form-grid">
+                <div className={twElement("div", "form-grid")}>
                   {modal.type === "employee" && (
                     <>
                       {field("Full name", "name")}
-                      <label className="field">
+                      <label className={twElement("label", "field")}>
                         {t("Employee ID")}
                         <input
                           name="employeeCode"
@@ -2707,7 +2726,7 @@ export default function HRApp({ children }) {
                           placeholder={t("Auto-generated if empty")}
                           pattern="[A-Za-z0-9][A-Za-z0-9_-]{2,31}"
                           maxLength={32}
-                        />
+                         className={twElement("input")}/>
                       </label>
                       {field("Work email", "email", "email")}
                       {field("Job title", "role")}
@@ -2733,13 +2752,13 @@ export default function HRApp({ children }) {
                           data.employees[0]?.name,
                         )
                       ) : (
-                        <label className="field">
+                        <label className={twElement("label", "field")}>
                           {t("Employee")}
                           <input
                             name="name"
                             value={user.name || user.email}
                             readOnly
-                          />
+                           className={twElement("input")}/>
                         </label>
                       )}
                       {field("Request type", "type", "text", [
@@ -2823,7 +2842,7 @@ export default function HRApp({ children }) {
                   {modal.type === "compensation" && (
                     <>
                       {modal.record && (
-                        <div className="form-full request-owner">
+                        <div className={twElement("div", "form-full request-owner")}>
                           <strong>{modal.record.name}</strong>
                           <span>
                             {t("Submitted")}
@@ -2868,7 +2887,7 @@ export default function HRApp({ children }) {
                         "Active",
                         "Suspended",
                       ])}
-                      <p className="form-full footnote">
+                      <p className={twElement("p", "form-full footnote")}>
                         {t(
                           "After saving, open the member to set a sign-in password, or use Google with this email. The server applies role changes.",
                         )}
@@ -2889,13 +2908,13 @@ export default function HRApp({ children }) {
                     </>
                   )}
                 </div>
-                <div className="modal-actions">
+                <div className={twElement("div", "modal-actions")}>
                   {modal.record?.id &&
                     isAdmin &&
                     modal.type !== "compensation" && (
                       <button
                         type="button"
-                        className="delete-button"
+                        className={twElement("button", "delete-button")}
                         onClick={() =>
                           setModal({
                             ...modal,
@@ -2920,8 +2939,8 @@ export default function HRApp({ children }) {
                   </Button>
                 </div>
                 {modal.confirmDelete && (
-                  <div className="delete-confirm">
-                    <p>
+                  <div className={twElement("div", "delete-confirm")}>
+                    <p className={twElement("p")}>
                       {t(
                         "Delete this record permanently? This action cannot be undone.",
                       )}
@@ -2952,21 +2971,21 @@ export default function HRApp({ children }) {
               </form>
             )}
             {modal?.type === "compensationDetail" && (
-              <div className="request-detail">
-                <div className="request-amount">
+              <div className={twElement("div", "request-detail")}>
+                <div className={twElement("div", "request-amount")}>
                   ${Number(modal.record.amount).toLocaleString()}{" "}
                   <small>{t("USD")}</small>
                 </div>
                 <span
-                  className={`workflow-status status-${modal.record.status.toLowerCase()}`}
+                  className={twElement("span", `workflow-status status-${modal.record.status.toLowerCase()}`)}
                 >
                   {modal.record.status}
                 </span>
-                <h3>{modal.record.type}</h3>
-                <p>{modal.record.reason}</p>
+                <h3 className={twElement("h3")}>{modal.record.type}</h3>
+                <p className={twElement("p")}>{modal.record.reason}</p>
                 <div>
                   <strong>{t("Review note")}</strong>
-                  <p>
+                  <p className={twElement("p")}>
                     {modal.record.reviewNote ||
                       "Your HR team has not added a review note yet."}
                   </p>
@@ -2974,22 +2993,22 @@ export default function HRApp({ children }) {
               </div>
             )}
             {modal?.type === "reviewDetail" && (
-              <div className="request-detail">
-                <span className="request-amount">
+              <div className={twElement("div", "request-detail")}>
+                <span className={twElement("span", "request-amount")}>
                   {modal.record.score} <small>/ 5</small>
                 </span>
-                <h3>{modal.record.cycle}</h3>
-                <p>{modal.record.status}</p>
-                <p>{modal.record.name}</p>
+                <h3 className={twElement("h3")}>{modal.record.cycle}</h3>
+                <p className={twElement("p")}>{modal.record.status}</p>
+                <p className={twElement("p")}>{modal.record.name}</p>
               </div>
             )}
             {modal?.type === "jobDetail" && (
-              <div className="request-detail">
-                <h3>{modal.record.title}</h3>
-                <p>
+              <div className={twElement("div", "request-detail")}>
+                <h3 className={twElement("h3")}>{modal.record.title}</h3>
+                <p className={twElement("p")}>
                   {modal.record.department} · {modal.record.location}
                 </p>
-                <p>
+                <p className={twElement("p")}>
                   {modal.record.type} · {modal.record.status}
                 </p>
               </div>
@@ -3032,86 +3051,115 @@ export default function HRApp({ children }) {
               />
             )}
             {modal?.type === "account" && (
-              <div className="account-dialog">
-                <Avatar
-                  name={user?.name || "Alex Morgan"}
-                  photoUrl={myPhoto}
-                  color="green"
-                />
-                <span className="permission-pill">
-                  {t(roleNames[user.role])}
-                </span>
-                <h3>{user?.name || "Alex Morgan"}</h3>
-                <p>{user?.email || ""}</p>
-                <span className="permission-pill">
-                  <QrCode size={12} />
-                  {user.memberCode ||
-                    myProfile?.employeeCode ||
-                    "Profile pending"}
-                </span>
-                {
-                  <Button
-                    variant="outline"
+              <div className={twElement("div", "grid gap-[15px] px-px pb-px text-left max-[600px]:gap-3")}>
+                <div className={twElement("div", "flex min-w-0 items-center gap-[17px] rounded-[15px] border border-[var(--border)] bg-[linear-gradient(120deg,color-mix(in_srgb,var(--green-light)_54%,var(--surface)),var(--surface)_76%)] px-[18px] py-[17px] max-[600px]:gap-[13px] max-[600px]:p-[14px]")}>
+                  <Avatar
+                    name={user?.name || "Alex Morgan"}
+                    photoUrl={myPhoto}
+                    color="green"
+                    className={tw("!h-[72px] !w-[72px] !border-[3px] !border-[var(--surface)] !text-[24px] !shadow-[0_4px_14px_#14251f12] max-[600px]:!h-[62px] max-[600px]:!w-[62px] max-[600px]:!text-[21px]")}
+                  />
+                  <div className={twElement("div", "min-w-0 flex-1")}>
+                    <span className={twElement("span", "inline-flex items-center gap-1.5 rounded-full border border-[var(--accent-border)] bg-[var(--surface)] px-[9px] py-[5px] text-[11px] font-semibold text-[var(--accent-text)]")}>
+                      <ShieldCheck size={13} />
+                      {t(roleNames[user?.role] || "Team member")}
+                    </span>
+                    <h3 className={twElement("h3", "!mt-2 !text-[21px] !leading-[1.25] !tracking-[-0.45px] [overflow-wrap:anywhere] max-[600px]:!text-[18px]")}>
+                      {user?.name || "Alex Morgan"}
+                    </h3>
+                    <p className={twElement("p", "!mt-[5px] flex items-center gap-[7px] !text-[12px] !leading-[1.5] text-[var(--muted)] [overflow-wrap:anywhere] max-[600px]:!text-[11px]")}>
+                      <Mail size={14} />
+                      <bdi className={twElement("bdi", "min-w-0 [overflow-wrap:anywhere]")}>
+                        {user?.email || t("Not provided")}
+                      </bdi>
+                    </p>
+                  </div>
+                </div>
+                <div className={twElement("div", "grid grid-cols-2 gap-[10px] max-[600px]:gap-[7px]")}>
+                  <div className={twElement("div", "flex min-w-0 items-center gap-[10px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-[13px] max-[600px]:items-start max-[600px]:gap-[7px] max-[600px]:px-2 max-[600px]:py-[10px]")}>
+                    <span className={twElement("span", "grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-[var(--hover)] text-[var(--accent-text)] max-[600px]:size-[29px] max-[600px]:rounded-[8px]")}>
+                      <QrCode size={16} />
+                    </span>
+                    <span className={twElement("span", "grid min-w-0 gap-1")}>
+                      <small className={twElement("small", "text-[10px] leading-[1.2] text-[var(--muted)]")}>
+                        {t(user?.memberCode ? "Member ID" : "Employee ID")}
+                      </small>
+                      <strong className={twElement("strong", "text-[12px] font-semibold leading-[1.35] text-[var(--text)] [overflow-wrap:anywhere] max-[600px]:text-[11px]")} dir="ltr">
+                        {user?.memberCode || myProfile?.employeeCode || t("Profile pending")}
+                      </strong>
+                    </span>
+                  </div>
+                  <div className={twElement("div", "flex min-w-0 items-center gap-[10px] rounded-[12px] border border-[var(--border)] bg-[var(--surface)] px-3 py-[13px] max-[600px]:items-start max-[600px]:gap-[7px] max-[600px]:px-2 max-[600px]:py-[10px]")}>
+                    <span className={twElement("span", "grid size-[34px] shrink-0 place-items-center rounded-[10px] bg-[var(--hover)] text-[var(--accent-text)] max-[600px]:size-[29px] max-[600px]:rounded-[8px]")}>
+                      <Building2 size={16} />
+                    </span>
+                    <span className={twElement("span", "grid min-w-0 gap-1")}>
+                      <small className={twElement("small", "text-[10px] leading-[1.2] text-[var(--muted)]")}>
+                        {t("Workspace")}
+                      </small>
+                      <strong className={twElement("strong", "text-[12px] font-semibold leading-[1.35] text-[var(--text)] [overflow-wrap:anywhere] max-[600px]:text-[11px]")}>
+                        {cloud ? workspace.name : settings.company}
+                      </strong>
+                    </span>
+                  </div>
+                </div>
+                <div className={twElement("div", "grid gap-2")}>
+                  <button
+                    type="button"
+                    className={twElement("button", "!flex !min-h-[43px] !w-full !items-center !justify-start !gap-[7px] !rounded-[11px] !border !border-[var(--green)] !bg-[var(--green)] !px-[14px] !py-[10px] !text-[13px] !font-[550] !text-white !shadow-[0_2px_2px_#244b1a0a] hover:!bg-[#18553f]")}
                     onClick={() => {
                       setModal(null);
                       router.push("/profile");
                     }}
                   >
+                    <Users size={15} />
                     {t("View my profile")}
-                    <Users size={14} />
-                  </Button>
-                }
-                {myProfile && (
-                  <Button
-                    variant="outline"
-                    onClick={() =>
-                      setModal({
-                        type: "profile",
-                        record: myProfile,
-                      })
-                    }
-                  >
-                    {t("View profile pass")}
-                    <QrCode size={14} />
-                  </Button>
-                )}
-                {user ? (
-                  <Button variant="outline" onClick={logout}>
-                    {t(cloud ? "Sign out" : "Back to demo roles")}{" "}
-                    <LogOut size={15} />
-                  </Button>
-                ) : (
-                  <Button
-                    disabled={!config.google}
-                    onClick={() => signIn("google")}
-                  >
-                    <Globe size={17} />
-                    {t("Continue with Google")}
-                  </Button>
-                )}
-                {!cloud && !config.google && (
-                  <p className="footnote">
-                    {t(
-                      "Google sign in requires your OAuth client ID and secret. See the project README for setup.",
-                    )}
-                  </p>
-                )}
-                <span className="badge neutral">
-                  {t(
-                    cloud
-                      ? "MongoDB workspace"
-                      : "Local demo · saved on this browser",
+                    <ArrowRight className={tw("ms-auto")} size={15} />
+                  </button>
+                  {myProfile && (
+                    <button
+                      type="button"
+                      className={twElement("button", "!flex !min-h-[43px] !w-full !items-center !justify-start !gap-[7px] !rounded-[11px] !border !border-[var(--border)] !bg-[var(--surface)] !px-[14px] !py-[10px] !text-[13px] !font-[550] !text-[var(--text)] !shadow-[0_2px_2px_#244b1a03]")}
+                      onClick={() =>
+                        setModal({
+                          type: "profile",
+                          record: myProfile,
+                        })
+                      }
+                    >
+                      <QrCode size={14} />
+                      {t("View profile pass")}
+                      <ArrowUpRight className={tw("ms-auto")} size={14} />
+                    </button>
                   )}
-                </span>
+                </div>
+                <div className={twElement("div", "flex items-center justify-between gap-[10px] border-t border-[var(--border)] pt-3 max-[600px]:flex-col max-[600px]:items-start max-[600px]:gap-2")}>
+                  <span className={twElement("span", "inline-flex min-w-0 items-center gap-2 text-[10px] leading-[1.4] text-[var(--muted)]")}>
+                    <i
+                      className={twElement("i", cloud
+                          ? "size-2 shrink-0 rounded-full bg-[#368a68] shadow-[0_0_0_3px_color-mix(in_srgb,#368a68_13%,transparent)]"
+                          : "size-2 shrink-0 rounded-full bg-[#d88a48] shadow-[0_0_0_3px_color-mix(in_srgb,#d88a48_14%,transparent)]")}
+                    />
+                    {t(cloud ? "MongoDB workspace" : "Local demo · saved on this browser")}
+                  </span>
+                  <button
+                    type="button"
+                    className={twElement("button", "!inline-flex !min-h-[36px] !shrink-0 !items-center !justify-center !gap-[7px] !rounded-[8px] !border !border-transparent !bg-transparent !px-[9px] !py-[7px] !text-[11px] !font-[550] !text-[var(--muted)] max-[600px]:!-ms-2")}
+                    onClick={logout}
+                  >
+                    <LogOut size={14} />
+                    {t(cloud ? "Sign out" : "Back to demo roles")}
+                  </button>
+                </div>
               </div>
             )}
             {modal?.type === "help" && (
-              <div className="help-content">
+              <div className={twElement("div", "help-content")}>
                 <div>
                   <Users size={20} />
                   <div>
                     <strong>{t("Make your team feel at home")}</strong>
-                    <p>
+                    <p className={twElement("p")}>
                       {t(
                         "Add, edit, or remove people from the employee directory. Use the menu at the end of each row.",
                       )}
@@ -3122,7 +3170,7 @@ export default function HRApp({ children }) {
                   <CalendarDays size={20} />
                   <div>
                     <strong>{t("A little space to recharge")}</strong>
-                    <p>
+                    <p className={twElement("p")}>
                       {t(
                         "Create time off requests, then approve or decline them from the dashboard or Time off page.",
                       )}
@@ -3133,7 +3181,7 @@ export default function HRApp({ children }) {
                   <Globe size={20} />
                   <div>
                     <strong>{t("Connect your workplace")}</strong>
-                    <p>
+                    <p className={twElement("p")}>
                       {t(
                         "Configure Google OAuth, MongoDB, and administrator emails in .env.local. The README walks through each step.",
                       )}
@@ -3158,7 +3206,7 @@ export default function HRApp({ children }) {
         {toast && (
           <motion.div
             role="status"
-            className="toast"
+            className={tw("toast")}
             initial={{
               opacity: 0,
               y: 20,
@@ -3177,7 +3225,7 @@ export default function HRApp({ children }) {
             </span>
             {t(toast)}
             <button
-              className="icon-button"
+              className={twElement("button", "icon-button")}
               aria-label={t("Dismiss notification")}
               onClick={() => setToast("")}
             >

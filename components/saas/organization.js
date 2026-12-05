@@ -1,4 +1,5 @@
 "use client";
+import { tw, twElement } from '@/lib/tailwind';
 
 import Link from "next/link";
 import { recordPath } from "@/lib/navigation";
@@ -58,7 +59,7 @@ function CategoryMark({ category, small = false }) {
   };
   return (
     <span
-      className={`org-category-icon org-tone-${tone} ${small ? "small" : ""}`}
+      className={twElement("span", `org-category-icon org-tone-${tone} ${small ? "small" : ""}`)}
     >
       <Icon size={small ? 15 : 20} />
     </span>
@@ -67,7 +68,7 @@ function CategoryMark({ category, small = false }) {
 function AnnouncementMeta({ record }) {
   const { t } = usePreferences();
   return (
-    <div className="org-announcement-meta">
+    <div className={twElement("div", "org-announcement-meta")}>
       <span>{record.category || "Company news"}</span>
       <i />
       <span>
@@ -102,10 +103,10 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
     setCategory("All updates");
   }
   return (
-    <div className="org-announcements">
-      <div className="org-updates-toolbar">
+    <div className={twElement("div", "org-announcements")}>
+      <div className={twElement("div", "org-updates-toolbar")}>
         <div
-          className="org-filter-tabs"
+          className={twElement("div", "org-filter-tabs")}
           role="group"
           aria-label={t("Filter announcements by category")}
         >
@@ -113,7 +114,7 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
             <button
               key={value}
               type="button"
-              className={category === value ? "selected" : ""}
+              className={twElement("button", category === value ? "selected" : "")}
               aria-pressed={category === value}
               onClick={() => setCategory(value)}
             >
@@ -122,7 +123,7 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
             </button>
           ))}
         </div>
-        <label className="org-updates-search">
+        <label className={twElement("label", "org-updates-search")}>
           <Search size={16} />
           <input
             type="search"
@@ -130,45 +131,45 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
             placeholder={t("Search updates\u2026")}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
-          />
+           className={twElement("input")}/>
         </label>
       </div>
       {featured ? (
         <>
-          <div className="org-feature-grid">
-            <AnimatedCard className="org-featured-announcement">
-              <div className="org-feature-art" aria-hidden="true">
-                <div className="org-art-ring one" />
-                <div className="org-art-ring two" />
-                <div className="org-art-ring three" />
-                <div className="org-art-tile">
+          <div className={twElement("div", "org-feature-grid")}>
+            <AnimatedCard className={tw("org-featured-announcement")}>
+              <div className={twElement("div", "org-feature-art")} aria-hidden="true">
+                <div className={twElement("div", "org-art-ring one")} />
+                <div className={twElement("div", "org-art-ring two")} />
+                <div className={twElement("div", "org-art-ring three")} />
+                <div className={twElement("div", "org-art-tile")}>
                   <Megaphone size={39} strokeWidth={1.25} />
-                  <span className="org-art-spark">
+                  <span className={twElement("span", "org-art-spark")}>
                     <Sparkles size={18} />
                   </span>
                 </div>
-                <span className="org-art-note">
+                <span className={twElement("span", "org-art-note")}>
                   {t("a little more")}
                   <br />
                   <b>{t("connected.")}</b>
                 </span>
               </div>
-              <div className="org-feature-copy">
-                <span className="org-section-kicker">
+              <div className={twElement("div", "org-feature-copy")}>
+                <span className={twElement("span", "org-section-kicker")}>
                   <span />{" "}
                   {t(filtering ? "MATCHING UPDATE" : "IN THE SPOTLIGHT")}
                 </span>
                 <AnnouncementMeta record={featured} />
-                <h2>
+                <h2 className={twElement("h2")}>
                   <Link
-                    className="record-name-link"
+                    className={tw("record-name-link")}
                     href={recordPath("announcements", featured.id)}
                   >
                     {featured.title}
                   </Link>
                 </h2>
-                <p>{featured.body}</p>
-                <div className="org-feature-bottom">
+                <p className={twElement("p")}>{featured.body}</p>
+                <div className={twElement("div", "org-feature-bottom")}>
                   <span>
                     <Building2 size={14} />
                     {t("Your People team")}
@@ -186,24 +187,24 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
                 </div>
               </div>
             </AnimatedCard>
-            <aside className="org-bulletin-card">
-              <span className="org-bulletin-symbol">
+            <aside className={twElement("aside", "org-bulletin-card")}>
+              <span className={twElement("span", "org-bulletin-symbol")}>
                 <Bell size={22} strokeWidth={1.5} />
               </span>
-              <span className="org-section-kicker">
+              <span className={twElement("span", "org-section-kicker")}>
                 {t("THE COMPANY BULLETIN")}
               </span>
-              <h3>
+              <h3 className={twElement("h3")}>
                 {t("Good things")}
                 <br />
                 {t("are happening.")}
               </h3>
-              <p>
+              <p className={twElement("p")}>
                 {t(
                   "A shared space for the news, moments, and updates that bring us together.",
                 )}
               </p>
-              <div className="org-bulletin-stats">
+              <div className={twElement("div", "org-bulletin-stats")}>
                 <div>
                   <strong>{records.length.toString().padStart(2, "0")}</strong>
                   <span>{t("Team updates")}</span>
@@ -215,19 +216,19 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
                   <span>{t("Topics to explore")}</span>
                 </div>
               </div>
-              <div className="org-bulletin-foot">
+              <div className={twElement("div", "org-bulletin-foot")}>
                 <CheckCheck size={15} />
                 {t("Available to everyone in your workspace")}
               </div>
             </aside>
           </div>
-          <div className="org-section-heading">
+          <div className={twElement("div", "org-section-heading")}>
             <div>
-              <h3>
+              <h3 className={twElement("h3")}>
                 {t(filtering ? "More matching updates" : "More from your team")}{" "}
                 <span>{rest.length}</span>
               </h3>
-              <p>
+              <p className={twElement("p")}>
                 {t(
                   filtering
                     ? `${shown.length} ${shown.length === 1 ? "announcement matches" : "announcements match"} your filters.`
@@ -236,46 +237,46 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
               </p>
             </div>
             {filtering && (
-              <button className="org-subtle-action" onClick={resetFilters}>
+              <button className={twElement("button", "org-subtle-action")} onClick={resetFilters}>
                 <X size={13} />
                 {t("Clear filters")}
               </button>
             )}
           </div>
           {rest.length > 0 ? (
-            <div className="org-update-grid">
+            <div className={twElement("div", "org-update-grid")}>
               {rest.map((record, index) => (
                 <AnimatedCard
-                  className="org-update-card"
+                  className={tw("org-update-card")}
                   key={record.id}
                   delay={index * 0.04}
                 >
-                  <div className="org-update-card-top">
+                  <div className={twElement("div", "org-update-card-top")}>
                     <CategoryMark category={record.category} />
-                    <span className="org-update-date">
+                    <span className={twElement("span", "org-update-date")}>
                       {record.date || "Company update"}
                     </span>
                   </div>
-                  <span className="org-update-category">
+                  <span className={twElement("span", "org-update-category")}>
                     {record.category || "Company news"}
                   </span>
-                  <h3>
+                  <h3 className={twElement("h3")}>
                     <Link
-                      className="record-name-link"
+                      className={tw("record-name-link")}
                       href={recordPath("announcements", record.id)}
                     >
                       {record.title}
                     </Link>
                   </h3>
-                  <p>{record.body}</p>
-                  <div className="org-update-card-bottom">
+                  <p className={twElement("p")}>{record.body}</p>
+                  <div className={twElement("div", "org-update-card-bottom")}>
                     <span>
                       <Building2 size={13} />
                       {t("People team")}
                     </span>
                     {canManage && (
                       <button
-                        className="org-subtle-action"
+                        className={twElement("button", "org-subtle-action")}
                         onClick={() => onEdit(record)}
                         aria-label={`Edit ${record.title}`}
                       >
@@ -288,7 +289,7 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
               ))}
             </div>
           ) : (
-            <div className="org-all-updates">
+            <div className={twElement("div", "org-all-updates")}>
               <CheckCheck size={17} />
               <span>
                 {t("You\u2019re all caught up with")}
@@ -298,18 +299,18 @@ export function AnnouncementsPanel({ records = [], canManage, onEdit, onAdd }) {
           )}
         </>
       ) : (
-        <section className="card org-updates-empty">
-          <span className="org-empty-icon">
+        <section className={twElement("section", "card org-updates-empty")}>
+          <span className={twElement("span", "org-empty-icon")}>
             <Newspaper size={28} />
           </span>
-          <h3>
+          <h3 className={twElement("h3")}>
             {t(
               records.length
                 ? "No matching announcements"
                 : "Your next update starts here",
             )}
           </h3>
-          <p>
+          <p className={twElement("p")}>
             {t(
               records.length
                 ? "Try a different search or category to find what you’re looking for."
@@ -372,9 +373,9 @@ export function SettingsPanel({
     .join("")
     .slice(0, 2);
   return (
-    <div className="org-settings">
-      <section className="card org-account-overview">
-        <div className="org-account-avatar">
+    <div className={twElement("div", "org-settings")}>
+      <section className={twElement("section", "card org-account-overview")}>
+        <div className={twElement("div", "org-account-avatar")}>
           {photoUrl ? (
             <img src={photoUrl} alt={`${user?.name} profile photo`} />
           ) : (
@@ -384,19 +385,19 @@ export function SettingsPanel({
             <Check size={11} />
           </span>
         </div>
-        <div className="org-account-copy">
-          <span className="org-section-kicker">{t("YOUR ACCOUNT")}</span>
-          <h2>{user?.name || "Team member"}</h2>
-          <p>
+        <div className={twElement("div", "org-account-copy")}>
+          <span className={twElement("span", "org-section-kicker")}>{t("YOUR ACCOUNT")}</span>
+          <h2 className={twElement("h2")}>{user?.name || "Team member"}</h2>
+          <p className={twElement("p")}>
             <Mail size={13} />
             {user?.email || "No email on this account"}
           </p>
         </div>
         {photoControl && (
-          <div className="org-account-photo-control">{photoControl}</div>
+          <div className={twElement("div", "org-account-photo-control")}>{photoControl}</div>
         )}
-        <div className="org-account-status">
-          <span className="org-role-badge">
+        <div className={twElement("div", "org-account-status")}>
+          <span className={twElement("span", "org-role-badge")}>
             <ShieldCheck size={13} />
             {t(roleNames[role] || "Team member")}
           </span>
@@ -407,16 +408,16 @@ export function SettingsPanel({
           </span>
         </div>
       </section>
-      <div className="org-settings-grid">
-        <div className="org-settings-main">
-          <section className="card org-settings-section">
-            <div className="org-settings-card-heading">
-              <span className="org-settings-icon">
+      <div className={twElement("div", "org-settings-grid")}>
+        <div className={twElement("div", "org-settings-main")}>
+          <section className={twElement("section", "card org-settings-section")}>
+            <div className={twElement("div", "org-settings-card-heading")}>
+              <span className={twElement("span", "org-settings-icon")}>
                 <Building2 size={19} />
               </span>
               <div>
-                <h3>{t("Workspace preferences")}</h3>
-                <p>{t("The details that make this space feel like yours.")}</p>
+                <h3 className={twElement("h3")}>{t("Workspace preferences")}</h3>
+                <p className={twElement("p")}>{t("The details that make this space feel like yours.")}</p>
               </div>
             </div>
             <form
@@ -425,8 +426,8 @@ export function SettingsPanel({
                 onSave();
               }}
             >
-              <div className="org-settings-fields">
-                <label className="field">
+              <div className={twElement("div", "org-settings-fields")}>
+                <label className={twElement("label", "field")}>
                   {t("Organization name")}
                   <input
                     required
@@ -440,7 +441,7 @@ export function SettingsPanel({
                         company: event.target.value,
                       })
                     }
-                  />
+                   className={twElement("input")}/>
                   <small>
                     {t(
                       canRename
@@ -451,7 +452,7 @@ export function SettingsPanel({
                     )}
                   </small>
                 </label>
-                <label className="field">
+                <label className={twElement("label", "field")}>
                   {t("First day of the week")}
                   <select
                     value={settings.week || "Monday"}
@@ -461,7 +462,7 @@ export function SettingsPanel({
                         week: event.target.value,
                       })
                     }
-                  >
+                   className={twElement("select")}>
                     <option value="Monday">{t("Monday")}</option>
                     <option value="Sunday">{t("Sunday")}</option>
                   </select>
@@ -470,7 +471,7 @@ export function SettingsPanel({
                   </small>
                 </label>
               </div>
-              <div className="org-settings-form-footer">
+              <div className={twElement("div", "org-settings-form-footer")}>
                 <span>
                   <LockKeyhole size={13} />
                   {t("Preferences are saved on this browser.")}
@@ -482,22 +483,22 @@ export function SettingsPanel({
               </div>
             </form>
           </section>
-          <section className="card org-settings-section">
-            <div className="org-settings-card-heading">
-              <span className="org-settings-icon">
+          <section className={twElement("section", "card org-settings-section")}>
+            <div className={twElement("div", "org-settings-card-heading")}>
+              <span className={twElement("span", "org-settings-icon")}>
                 <Sun size={19} />
               </span>
               <div>
-                <h3>{t("Appearance")}</h3>
-                <p>{t("Find the right light for your workday.")}</p>
+                <h3 className={twElement("h3")}>{t("Appearance")}</h3>
+                <p className={twElement("p")}>{t("Find the right light for your workday.")}</p>
               </div>
-              <span className="org-saved-indicator">
+              <span className={twElement("span", "org-saved-indicator")}>
                 <Check size={12} />
                 {t("Auto-saved")}
               </span>
             </div>
             <div
-              className="org-appearance-options"
+              className={twElement("div", "org-appearance-options")}
               role="group"
               aria-label={t("Choose appearance")}
             >
@@ -516,21 +517,21 @@ export function SettingsPanel({
                 <button
                   type="button"
                   key={label}
-                  className={`org-theme-choice ${dark === value ? "selected" : ""}`}
+                  className={twElement("button", `org-theme-choice ${dark === value ? "selected" : ""}`)}
                   aria-pressed={dark === value}
                   onClick={() => onThemeChange(value)}
                 >
                   <span
-                    className={`org-theme-preview ${value ? "night" : "day"}`}
+                    className={twElement("span", `org-theme-preview ${value ? "night" : "day"}`)}
                     aria-hidden="true"
                   >
-                    <span className="org-preview-nav">
+                    <span className={twElement("span", "org-preview-nav")}>
                       <i />
                       <i />
                       <i />
                       <i />
                     </span>
-                    <span className="org-preview-body">
+                    <span className={twElement("span", "org-preview-body")}>
                       <span />
                       <span>
                         <i />
@@ -540,10 +541,10 @@ export function SettingsPanel({
                       <span />
                     </span>
                   </span>
-                  <span className="org-theme-choice-label">
+                  <span className={twElement("span", "org-theme-choice-label")}>
                     <Icon size={15} />
                     {t(label)}
-                    <span className="org-theme-radio">
+                    <span className={twElement("span", "org-theme-radio")}>
                       {dark === value && <Check size={11} />}
                     </span>
                   </span>
@@ -552,30 +553,30 @@ export function SettingsPanel({
             </div>
           </section>
         </div>
-        <div className="org-settings-side">
-          <section className="card org-settings-section org-services">
-            <div className="org-settings-card-heading">
-              <span className="org-settings-icon">
+        <div className={twElement("div", "org-settings-side")}>
+          <section className={twElement("section", "card org-settings-section org-services")}>
+            <div className={twElement("div", "org-settings-card-heading")}>
+              <span className={twElement("span", "org-settings-icon")}>
                 <Database size={18} />
               </span>
               <div>
-                <h3>{t("Connected services")}</h3>
-                <p>{t("Your workspace infrastructure.")}</p>
+                <h3 className={twElement("h3")}>{t("Connected services")}</h3>
+                <p className={twElement("p")}>{t("Your workspace infrastructure.")}</p>
               </div>
             </div>
-            <div className="org-service">
-              <div className="org-service-top">
-                <span className="org-google-mark" aria-hidden="true">
+            <div className={twElement("div", "org-service")}>
+              <div className={twElement("div", "org-service-top")}>
+                <span className={twElement("span", "org-google-mark")} aria-hidden="true">
                   G
                 </span>
                 <strong>{t("Google sign-in")}</strong>
                 <span
-                  className={`org-service-badge ${config.google ? "configured" : ""}`}
+                  className={twElement("span", `org-service-badge ${config.google ? "configured" : ""}`)}
                 >
                   {t(config.google ? "Configured" : "Not configured")}
                 </span>
               </div>
-              <p>
+              <p className={twElement("p")}>
                 {t(
                   config.google
                     ? isDemo
@@ -585,19 +586,19 @@ export function SettingsPanel({
                 )}
               </p>
             </div>
-            <div className="org-service">
-              <div className="org-service-top">
-                <span className="org-database-mark">
+            <div className={twElement("div", "org-service")}>
+              <div className={twElement("div", "org-service-top")}>
+                <span className={twElement("span", "org-database-mark")}>
                   <Leaf size={19} />
                 </span>
                 <strong>{t("MongoDB")}</strong>
                 <span
-                  className={`org-service-badge ${config.database ? "configured" : ""}`}
+                  className={twElement("span", `org-service-badge ${config.database ? "configured" : ""}`)}
                 >
                   {t(config.database ? "Configured" : "Not configured")}
                 </span>
               </div>
-              <p>
+              <p className={twElement("p")}>
                 {t(
                   isDemo
                     ? "This demo saves workspace records in this browser."
@@ -607,7 +608,7 @@ export function SettingsPanel({
                 )}
               </p>
             </div>
-            <div className="org-service-note">
+            <div className={twElement("div", "org-service-note")}>
               <ShieldCheck size={14} />
               <span>
                 {t(
@@ -618,14 +619,14 @@ export function SettingsPanel({
               </span>
             </div>
           </section>
-          <section className="card org-settings-section org-permissions">
-            <div className="org-settings-card-heading">
-              <span className="org-settings-icon">
+          <section className={twElement("section", "card org-settings-section org-permissions")}>
+            <div className={twElement("div", "org-settings-card-heading")}>
+              <span className={twElement("span", "org-settings-icon")}>
                 <ShieldCheck size={19} />
               </span>
               <div>
-                <h3>{t("Your permissions")}</h3>
-                <p>
+                <h3 className={twElement("h3")}>{t("Your permissions")}</h3>
+                <p className={twElement("p")}>
                   {t(roleNames[role] || "Team member")}
                   {t("access")}
                 </p>
@@ -643,7 +644,7 @@ export function SettingsPanel({
             </ul>
             {role === "admin" ? (
               <button
-                className="org-manage-access"
+                className={twElement("button", "org-manage-access")}
                 onClick={() => onNavigate("Workspace")}
               >
                 <Users size={15} />
@@ -651,7 +652,7 @@ export function SettingsPanel({
                 <ChevronRight size={15} />
               </button>
             ) : (
-              <p className="org-permissions-note">
+              <p className={twElement("p", "org-permissions-note")}>
                 <LockKeyhole size={13} />
                 {t("Contact your administrator to change your role.")}
               </p>

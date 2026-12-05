@@ -1,4 +1,5 @@
 'use client';
+import { tw, twElement } from '@/lib/tailwind';
 
 import {useEffect, useRef, useState} from 'react';
 import {useReducedMotion} from 'motion/react';
@@ -39,16 +40,16 @@ export function ProfilePass({employee, workspaceId}) {
     card.current?.style.setProperty('--pass-rotate-y', '0deg');
   }
   const initials = (employee?.name || 'Team member').split(' ').map(word => word[0]).join('').slice(0, 2);
-  return <section className="profile-pass-section" aria-label={t('Employee profile pass')}>
-    <div className="profile-pass-perspective"><div ref={card} className="profile-pass-card" onPointerMove={tilt} onPointerLeave={resetTilt}>
-      <div className="profile-pass-grain" aria-hidden="true"/>
-      <div className="profile-pass-brand"><span><span className="profile-pass-logo"><i/><i/><i/><i/></span>people<span>os</span></span><span><ShieldCheck size={12}/>{t('EMPLOYEE PASS')}</span></div>
-      <div className="profile-pass-main"><span className="profile-pass-portrait">{employee?.photoUrl ? <img src={employee.photoUrl} alt={employee.name}/> : <span>{initials}</span>}<i><Check size={11}/></i></span><div className="profile-pass-name"><span>{t('ONE TEAM. EVERY POSSIBILITY.')}</span><h3>{employee?.name || t('Team member')}</h3><p>{employee?.role || t('Employee')}</p><small>{employee?.department || t('Your workspace')}</small></div></div>
-      <div className="profile-pass-bottom"><div className="profile-pass-details"><span><Fingerprint size={15}/>{t('Employee ID')}</span><strong>{employee?.employeeCode || t('Not assigned')}</strong><small><LockKeyhole size={10}/>{t('Workspace access required')}</small></div><div className="profile-pass-qr" aria-busy={!qr && !error}>{qr ? <img src={qr} alt={t('QR code for {name}', {name: employee?.name || t('Employee')})}/> : error ? <span><QrCode size={28} aria-hidden="true"/></span> : <span className="profile-pass-qr-loading saas-shimmer" role="status" aria-label={t('Generating QR code')}><QrCode size={31} aria-hidden="true"/></span>}</div></div>
-      <div className="profile-pass-footer"><span>{t('YOUR PEOPLE. YOUR PLACE.')}</span><span><ScanLine size={13}/>{t('SCAN TO VIEW PROFILE')}</span></div>
+  return <section className={twElement("section", "profile-pass-section")} aria-label={t('Employee profile pass')}>
+    <div className={twElement("div", "profile-pass-perspective")}><div ref={card} className={twElement("div", "profile-pass-card")} onPointerMove={tilt} onPointerLeave={resetTilt}>
+      <div className={twElement("div", "profile-pass-grain")} aria-hidden="true"/>
+      <div className={twElement("div", "profile-pass-brand")}><span><span className={twElement("span", "profile-pass-logo")}><i/><i/><i/><i/></span>people<span>os</span></span><span><ShieldCheck size={12}/>{t('EMPLOYEE PASS')}</span></div>
+      <div className={twElement("div", "profile-pass-main")}><span className={twElement("span", "profile-pass-portrait")}>{employee?.photoUrl ? <img src={employee.photoUrl} alt={employee.name}/> : <span>{initials}</span>}<i><Check size={11}/></i></span><div className={twElement("div", "profile-pass-name")}><span>{t('ONE TEAM. EVERY POSSIBILITY.')}</span><h3 className={twElement("h3")}>{employee?.name || t('Team member')}</h3><p className={twElement("p")}>{employee?.role || t('Employee')}</p><small>{employee?.department || t('Your workspace')}</small></div></div>
+      <div className={twElement("div", "profile-pass-bottom")}><div className={twElement("div", "profile-pass-details")}><span><Fingerprint size={15}/>{t('Employee ID')}</span><strong>{employee?.employeeCode || t('Not assigned')}</strong><small><LockKeyhole size={10}/>{t('Workspace access required')}</small></div><div className={twElement("div", "profile-pass-qr")} aria-busy={!qr && !error}>{qr ? <img src={qr} alt={t('QR code for {name}', {name: employee?.name || t('Employee')})}/> : error ? <span><QrCode size={28} aria-hidden="true"/></span> : <span className={twElement("span", "profile-pass-qr-loading saas-shimmer")} role="status" aria-label={t('Generating QR code')}><QrCode size={31} aria-hidden="true"/></span>}</div></div>
+      <div className={twElement("div", "profile-pass-footer")}><span>{t('YOUR PEOPLE. YOUR PLACE.')}</span><span><ScanLine size={13}/>{t('SCAN TO VIEW PROFILE')}</span></div>
     </div></div>
-    <div className="profile-pass-actions"><p><ShieldCheck size={14}/>{t('Your QR contains a workspace and employee ID. Profile access still requires sign-in.')}</p>{qr && <a className="btn btn-outline btn-sm" href={qr} download={`employee-${String(employee?.employeeCode || 'pass').replace(/[^a-zA-Z0-9_-]/g, '-')}-qr.png`}><Download size={14}/>{t('Download QR')}</a>}</div>
-    {error && <p className="profile-pass-error" role="alert">{t(error)}</p>}
+    <div className={twElement("div", "profile-pass-actions")}><p className={twElement("p")}><ShieldCheck size={14}/>{t('Your QR contains a workspace and employee ID. Profile access still requires sign-in.')}</p>{qr && <a className={twElement("a", "btn btn-outline btn-sm")} href={qr} download={`employee-${String(employee?.employeeCode || 'pass').replace(/[^a-zA-Z0-9_-]/g, '-')}-qr.png`}><Download size={14}/>{t('Download QR')}</a>}</div>
+    {error && <p className={twElement("p", "profile-pass-error")} role="alert">{t(error)}</p>}
   </section>;
 }
 
@@ -168,19 +169,19 @@ export function ProfileScanner({workspaceId, employees = [], onSelect, onClose})
     event.preventDefault(); setError('');
     try {const employee = resolveManualEmployeeCode(manual, workspaceId, employees); stopCamera(); onSelect(employee);} catch (cause) {setError(cause.message);}
   }
-  return <section className="profile-scanner">
-    <div className="profile-scanner-intro"><span className="profile-scanner-intro-icon"><QrCode size={21}/></span><p>{t('Scan an employee pass to open a profile in your workspace.')}</p>{onClose && <button type="button" className="icon-button" onClick={() => {stopCamera(); onClose();}} aria-label={t('Close scanner')}><X size={17}/></button>}</div>
-    <div className={`profile-scanner-view ${camera === 'scanning' ? 'is-scanning' : ''}`}>
+  return <section className={twElement("section", "profile-scanner")}>
+    <div className={twElement("div", "profile-scanner-intro")}><span className={twElement("span", "profile-scanner-intro-icon")}><QrCode size={21}/></span><p className={twElement("p")}>{t('Scan an employee pass to open a profile in your workspace.')}</p>{onClose && <button type="button" className={twElement("button", "icon-button")} onClick={() => {stopCamera(); onClose();}} aria-label={t('Close scanner')}><X size={17}/></button>}</div>
+    <div className={twElement("div", `profile-scanner-view ${camera === 'scanning' ? 'is-scanning' : ''}`)}>
       <video ref={video} autoPlay playsInline muted aria-label={t('QR scanner camera preview')}/>
-      {camera !== 'scanning' && <div className="profile-scanner-placeholder"><span><ScanLine size={38} strokeWidth={1.2}/></span><strong>{t(camera === 'starting' ? 'Starting camera…' : 'Ready when you are')}</strong><p>{t('Position the full QR code inside the frame.')}</p></div>}
-      <div className="profile-scanner-guides" aria-hidden="true"><i/><i/><i/><i/></div>
-      {camera === 'scanning' && <span className="profile-scanner-live"><i/>{t('Looking for an employee QR…')}</span>}
+      {camera !== 'scanning' && <div className={twElement("div", "profile-scanner-placeholder")}><span><ScanLine size={38} strokeWidth={1.2}/></span><strong>{t(camera === 'starting' ? 'Starting camera…' : 'Ready when you are')}</strong><p className={twElement("p")}>{t('Position the full QR code inside the frame.')}</p></div>}
+      <div className={twElement("div", "profile-scanner-guides")} aria-hidden="true"><i/><i/><i/><i/></div>
+      {camera === 'scanning' && <span className={twElement("span", "profile-scanner-live")}><i/>{t('Looking for an employee QR…')}</span>}
     </div>
-    <div className="profile-scanner-actions">{camera === 'idle' ? <Button type="button" onClick={startCamera} disabled={uploading}><Camera size={15}/>{t('Start camera')}</Button> : <Button type="button" variant="outline" onClick={() => stopCamera()}><Square size={13}/>{t(camera === 'starting' ? 'Cancel camera' : 'Stop camera')}</Button>}<input ref={imageInput} className="profile-scanner-file" type="file" accept="image/png,image/jpeg,image/webp" aria-label={t('Upload a QR code image')} onChange={uploadQr} disabled={uploading}/><Button type="button" variant="outline" disabled={uploading} onClick={() => imageInput.current?.click()}>{uploading ? <LoaderCircle size={15} className="pass-spinner"/> : <ImageUp size={15}/>} {t(uploading ? 'Reading QR…' : 'Upload QR image')}</Button></div>
-    {lastFile && <p className="profile-scanner-file-name">{lastFile}</p>}
-    {error && <p className="profile-pass-error profile-scanner-error" role="alert">{t(error)}</p>}
-    <div className="profile-scanner-divider"><span/>{t('or look up an employee ID')}<span/></div>
-    <form className="profile-scanner-manual" onSubmit={findManually}><label htmlFor="scanner-employee-code">{t('Employee ID')}</label><div><span><Hash size={16}/></span><input id="scanner-employee-code" name="employeeCode" placeholder={t('e.g. EMP-001')} value={manual} maxLength={200} onChange={event => setManual(event.target.value)} autoComplete="off" required/><Button type="submit" variant="outline">{t('Find profile')}<ArrowUpRight size={14}/></Button></div></form>
-    <p className="profile-scanner-privacy"><LockKeyhole size={13}/>{t('Scans only open profiles already available to your role. Camera images stay on this device.')}</p>
+    <div className={twElement("div", "profile-scanner-actions")}>{camera === 'idle' ? <Button type="button" onClick={startCamera} disabled={uploading}><Camera size={15}/>{t('Start camera')}</Button> : <Button type="button" variant="outline" onClick={() => stopCamera()}><Square size={13}/>{t(camera === 'starting' ? 'Cancel camera' : 'Stop camera')}</Button>}<input ref={imageInput} className={twElement("input", "profile-scanner-file")} type="file" accept="image/png,image/jpeg,image/webp" aria-label={t('Upload a QR code image')} onChange={uploadQr} disabled={uploading}/><Button type="button" variant="outline" disabled={uploading} onClick={() => imageInput.current?.click()}>{uploading ? <LoaderCircle size={15} className={tw("pass-spinner")}/> : <ImageUp size={15}/>} {t(uploading ? 'Reading QR…' : 'Upload QR image')}</Button></div>
+    {lastFile && <p className={twElement("p", "profile-scanner-file-name")}>{lastFile}</p>}
+    {error && <p className={twElement("p", "profile-pass-error profile-scanner-error")} role="alert">{t(error)}</p>}
+    <div className={twElement("div", "profile-scanner-divider")}><span/>{t('or look up an employee ID')}<span/></div>
+    <form className={twElement("form", "profile-scanner-manual")} onSubmit={findManually}><label htmlFor="scanner-employee-code">{t('Employee ID')}</label><div><span><Hash size={16}/></span><input id="scanner-employee-code" name="employeeCode" placeholder={t('e.g. EMP-001')} value={manual} maxLength={200} onChange={event => setManual(event.target.value)} autoComplete="off" required className={twElement("input")}/><Button type="submit" variant="outline">{t('Find profile')}<ArrowUpRight size={14}/></Button></div></form>
+    <p className={twElement("p", "profile-scanner-privacy")}><LockKeyhole size={13}/>{t('Scans only open profiles already available to your role. Camera images stay on this device.')}</p>
   </section>;
 }

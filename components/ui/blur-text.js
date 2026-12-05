@@ -1,5 +1,6 @@
 // React Bits BlurText. https://reactbits.dev/text-animations/blur-text
 'use client';
+import { twElement } from '@/lib/tailwind';
 
 import { motion, MotionConfig } from 'motion/react';
 import { useEffect, useMemo, useRef, useState } from 'react';
@@ -374,7 +375,7 @@ const BlurText = ({
     <MotionConfig reducedMotion="user">
       <span
         ref={ref}
-        className={className}
+        className={twElement("span", className)}
         style={{ display: 'flex', flexWrap: 'wrap', color, cursor: trigger === 'click' ? 'pointer' : undefined }}
         onPointerEnter={trigger === 'hover' ? handleEnter : undefined}
         onClick={trigger === 'click' ? replay : undefined}
