@@ -1,5 +1,17 @@
 # PeopleOS
 
+## Repository layout
+
+This repository is an npm-workspaces monorepo:
+
+- `frontend/` contains the Next.js portal.
+- `backend/` contains the Fastify API and MongoDB connection.
+- The root `package.json` starts both local services and keeps the shared lockfile.
+
+Run `npm run dev` from the repository root to start the portal on port 3000 and the API on port 4000. `npm run dev:frontend` and `npm run dev:backend` start either side individually. Fastify serves the HR APIs and MongoDB health/config routes; NextAuth sign-in stays in the frontend, and the frontend proxies `/api` requests to Fastify.
+
+Copy `.env.example` to `.env.local` at the repository root. The root launcher and direct workspace servers load the shared environment for both services. MongoDB credentials are not required to start the two servers; MongoDB-backed readiness and API requests remain unavailable until `MONGODB_URI` is set.
+
 PeopleOS is a role-based HR SaaS application built with Next.js App Router, JavaScript, Tailwind CSS 4, Node.js, MongoDB, and NextAuth email/password and Google sign-in. The interface combines Radix/shadcn-style components, Aceternity Spotlight, React Bits animations, and Recharts 3 visualizations.
 
 ## Documentation
@@ -11,7 +23,7 @@ PeopleOS is a role-based HR SaaS application built with Next.js App Router, Java
 
 ## Run locally
 
-Requires Node.js 20.9 or newer.
+Requires Node.js 20.19+, 22.12+, or 24+ (the MongoDB Node.js driver requirement).
 
 ```sh
 npm install
@@ -26,7 +38,26 @@ npm start
 npm test
 ```
 
-The build command uses webpack. Both development and production run the custom Node server in `server.mjs`, which serves Next.js and the notification WebSocket endpoint.
+The build checks backend route registration, then builds the frontend with webpack. `npm start` runs the Fastify API and custom Next.js frontend together; Next proxies same-origin API requests to the backend and forwards `/api/live` WebSocket upgrades.
+
+## Production deployment
+
+Production startup checks `MONGODB_URI`, a 32-byte `NEXTAUTH_SECRET`, and a public HTTPS `NEXTAUTH_URL` before listening. Set `FRONTEND_ORIGIN` to the same public origin when using a separate backend, and set `BACKEND_URL` to the private backend origin. Configure Google OAuth and Resend only when using those integrations. Keep demo access disabled for real employee data.
+
+The included Dockerfile builds and runs the frontend and backend together as a non-root Node.js service. Supply secrets through your platform's secret manager; environment files are excluded from the build context.
+
+```sh
+docker build -t peopleos .
+docker run --rm -p 3000:3000 \
+  -e MONGODB_URI="$MONGODB_URI" \
+  -e MONGODB_DB=peopleos \
+  -e NEXTAUTH_URL=https://people.example.com \
+  -e NEXTAUTH_SECRET="$NEXTAUTH_SECRET" \
+  -e FRONTEND_ORIGIN=https://people.example.com \
+  peopleos
+```
+
+Terminate TLS at a reverse proxy/load balancer and forward WebSocket upgrades for `/api/live`. Use an Atlas database user limited to the application database, restrict network access to the app host, and configure backups and monitoring before storing real HR records. See [production operations](docs/OPERATIONS.md#6-production-process) and the [security model](docs/SECURITY.md).
 
 ## Implemented features
 
@@ -89,7 +120,7 @@ Optional bootstrap configuration uses `WORKSPACE_ID`, `WORKSPACE_NAME`, and `ADM
 To seed fictional HR records into that configured organization while preserving existing records:
 
 ```sh
-node --env-file=.env.local scripts/seed.mjs
+npm run seed
 ```
 
 Use sample seeding only in a demo workspace. Older unscoped database records are excluded from tenant-scoped API queries.
@@ -112,9 +143,9 @@ Exports include an explicit set of business columns and omit internal database I
 
 ## WebSocket transport and deployment
 
-`server.mjs` hosts authenticated WebSockets at `/api/live`. Keep `NEXTAUTH_SECRET` configured. New requests notify managers; decisions notify the requester; announcements notify active workspace members; compliance and membership updates notify their intended recipients. Notifications persist in MongoDB with per-recipient read state.
+`backend/src/app.js` hosts authenticated WebSockets at `/api/live`; `frontend/server.mjs` forwards browser upgrades to it. Keep `NEXTAUTH_SECRET` configured. New requests notify managers; decisions notify the requester; announcements notify active workspace members; compliance and membership updates notify their intended recipients. Notifications persist in MongoDB with per-recipient read state.
 
-The Node server refreshes MongoDB every two seconds and sends changes through WebSockets. MongoDB change streams or a replica set are not required. Membership and current role checks repeat before delivery, expired or revoked sessions disconnect, and ping/pong heartbeats clean up stale connections. Next.js development HMR upgrades remain separate from notification traffic.
+The backend refreshes notification feeds from MongoDB every ten seconds and sends changes through WebSockets. MongoDB change streams or a replica set are not required. Membership and current role checks repeat before delivery, expired or revoked sessions disconnect, and ping/pong heartbeats clean up stale connections. Next.js development HMR upgrades remain separate from notification traffic.
 
 Production needs a long-running Node.js host and a reverse proxy that forwards WebSocket upgrade headers. Run `npm run build` followed by `npm start`, with production environment variables and the correct Google redirect URI. Static or serverless-only hosting does not run this custom WebSocket server. Multiple Node instances can share the same MongoDB database.
 

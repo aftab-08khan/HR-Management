@@ -4,24 +4,18 @@ This guide is for the person running the application. For code changes, use [DEV
 
 ## 1. Start the application and backend
 
-Use Node.js 20.9 or newer and run commands from the project folder:
+Use Node.js 20.19+, 22.12+, or 24+ and run commands from the project folder:
 
 ```sh
 npm install
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). One custom Node process serves the website, `/api/*` backend routes, and `/api/live` WebSocket endpoint. There is no separate Express server or second backend port to start. `server.mjs` is the entry point.
+Open [http://localhost:3000](http://localhost:3000). The root launcher starts two services: the Next.js frontend on port 3000 and the Fastify backend on port 4000. The frontend proxies `/api/*` requests to Fastify and forwards `/api/live` WebSocket upgrades. Start either service alone with `npm run dev:frontend` or `npm run dev:backend`.
 
 Development works with the public demo accounts before external services are configured. MongoDB-backed accounts, persisted organization data, and live database notifications require the integration settings below. The demo uses fictional browser-local records and cross-tab events.
 
-The development server defaults to the local loopback interface. To choose another port:
-
-```sh
-npm run dev -- --port 3001
-```
-
-Stop with Ctrl+C. Restart the process after changing `server.mjs`, environment variables, or server configuration. Normal React/API code changes reload during development. A development refresh caused by editing the source is separate from normal in-app navigation; profile/list navigation preserves the workspace shell.
+The backend binds to `127.0.0.1` by default. Set `PORT` to change the frontend port and `BACKEND_PORT` to change the backend port; update `BACKEND_URL` when the backend address changes. Stop both services with Ctrl+C. Restart after changing environment variables, server configuration, or backend source files. Frontend changes reload during development.
 
 ## 2. Demo login
 
@@ -52,7 +46,7 @@ Set actual values locally. `.env.local` is ignored by Git; do not place credenti
 3. **MongoDB:** set `MONGODB_URI` and `MONGODB_DB`. Use a database user limited to this application database, TLS, and network access limited to the application host. The app creates indexes used for tenant isolation and uniqueness.
 4. **Google, if used:** set `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET`. Register the authorized redirect URI as `<NEXTAUTH_URL>/api/auth/callback/google`. Google sign-in requires a verified email and an active membership, or first-workspace onboarding for an identity with no existing membership.
 5. **Initial organization:** choose stable `WORKSPACE_ID` and `WORKSPACE_NAME`. `ADMIN_EMAILS` applies only to Google bootstrap in that configured workspace. Each organization has its own server-issued or explicitly configured ID.
-6. **Hosting:** provide a long-running Node host, HTTPS, and reverse-proxy WebSocket upgrade support. Static hosting and serverless-only request handlers cannot run `server.mjs` as a persistent WebSocket server.
+6. **Hosting:** run both frontend and backend as long-running Node services, provide HTTPS, and configure the frontend's `BACKEND_URL`. The reverse proxy must support WebSocket upgrades. Static hosting and serverless-only request handlers cannot run the notification socket service.
 
 Changing these values requires restarting the Node process. `/api/config` reports whether configuration values are present; `database: true` does **not** confirm that the database connection succeeds.
 
@@ -82,14 +76,14 @@ Google sign-in is an alternative. Verified users without memberships can create 
 The browser demo needs no seed command. If you deliberately want fictional data in a configured test tenant:
 
 ```sh
-node --env-file=.env.local scripts/seed.mjs
+npm run seed
 ```
 
 The command writes to `WORKSPACE_ID` in the configured database. Use a test organization, verify the target first, and do not run it against a real organization merely to test connectivity. It uses namespaced IDs and preserves existing scoped rows and roles. It does not create public demo passwords in MongoDB.
 
 ## 6. Production process
 
-After supplying production secrets and external integrations:
+After supplying production secrets and external integrations, production startup validates the MongoDB URI, a 32-byte `NEXTAUTH_SECRET`, and the public HTTPS `NEXTAUTH_URL` before opening ports. `FRONTEND_ORIGIN`, when set, must match `NEXTAUTH_URL`. Optional Google OAuth and Resend email settings must be supplied in pairs.
 
 ```sh
 npm ci
@@ -98,7 +92,7 @@ npm run build
 npm start
 ```
 
-The build script uses Next.js webpack. Keep `npm start` under the hosting platform's process supervisor. Configure `PORT` and `HOST` for that host; bind publicly only behind the intended HTTPS ingress. Restrict database access separately.
+The build checks the backend and uses Next.js webpack for the frontend. Keep `npm start` under the hosting platform's process supervisor. Configure `PORT`, `HOST`, `BACKEND_PORT`, `BACKEND_BIND_HOST`, and `BACKEND_URL` for the deployment. Bind publicly only behind the intended HTTPS ingress. Restrict database access separately. The included `Dockerfile` runs both services in one non-root container and expects secrets to be injected by the hosting platform.
 
 The reverse proxy must forward WebSocket `Upgrade`/`Connection` headers for `/api/live` and permit persistent connections. Browser connections use `wss:` on HTTPS. All instances must share the same MongoDB database and `NEXTAUTH_SECRET`. Credential rate limits are process-local; a production ingress should add shared abuse protection.
 
@@ -131,11 +125,11 @@ The unit suite uses in-memory database fixtures. Live Google and MongoDB verific
 
 **Real email/password fails:** verify the member is Active, a password was provisioned in the correct tenant, MongoDB is reachable, and the configured secret is stable. Errors deliberately avoid revealing whether an email exists. Repeated failures are rate limited.
 
-**Invalid request origin:** ensure the browser URL and `NEXTAUTH_URL` match the intended public service. The shared origin helper handles the custom server's internal listening address; it deliberately ignores untrusted forwarded host/protocol headers.
+**Invalid request origin:** ensure the browser URL and `NEXTAUTH_URL` match the intended public service. The frontend proxy preserves same-origin browser requests; the shared origin helper deliberately ignores untrusted forwarded host/protocol headers.
 
 **Workspace unavailable:** inspect service configuration and sanitized server errors. Do not paste a MongoDB URI containing a password into logs or chat.
 
-**Notification reconnecting:** confirm `server.mjs` is running, the secret and database are configured, membership remains Active, and the proxy supports WebSockets. The server checks MongoDB about every two seconds; a replica set is not required.
+**Notification reconnecting:** confirm both services are running, `NEXTAUTH_SECRET` and MongoDB are configured, membership remains Active, and the frontend/reverse proxy supports WebSockets. The backend checks MongoDB about every ten seconds; a replica set is not required.
 
 **A route returns HTTP 200 but redirects:** Next can stream redirect metadata after sending headers. The browser still navigates to sign-in or the authorized dashboard. Test API authorization separately; private APIs return 401/403 rather than relying on UI redirects.
 

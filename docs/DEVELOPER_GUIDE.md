@@ -1,6 +1,6 @@
 # PeopleOS developer guide
 
-This guide explains how the repository works and where to make future changes. The application is a Next.js 16 / React 19 JavaScript project with a custom Node.js server, Tailwind CSS 4, MongoDB-backed workspace APIs, and a browser-local demonstration mode.
+This guide explains how the repository works and where to make future changes. The repository has a Next.js 16 / React 19 frontend in `frontend/` and a Fastify/MongoDB backend in `backend/`, managed as npm workspaces. The frontend uses Tailwind CSS 4 and browser-local demonstration mode.
 
 Start with [README.md](../README.md) for a quick introduction, [OPERATIONS.md](./OPERATIONS.md) for running and deploying the service, [API_REFERENCE.md](./API_REFERENCE.md) for endpoint contracts, and [SECURITY.md](./SECURITY.md) for security boundaries and operational follow-up. These documents describe configuration and code; they do not imply that a real MongoDB deployment, Google OAuth application, or another external service has been connected.
 
@@ -14,7 +14,7 @@ npm --version
 npm ci
 ```
 
-The installed Next.js package requires Node.js 20.9 or newer. This workspace has been developed with Node.js 24. Use the checked-in package lock when installing dependencies.
+Use Node.js 20.19+, 22.12+, or 24+ for the MongoDB Node.js driver. Use the checked-in package lock when installing dependencies.
 
 Create a local configuration file if it does not already exist:
 
@@ -30,7 +30,7 @@ Start development:
 npm run dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000). **This starts both the application and its backend.** There is no separate Express service or port 3001 to start. `server.mjs` creates one HTTP server, sends ordinary requests to Next.js, and handles authenticated notification WebSocket upgrades at `/api/live` on the same port.
+Open [http://localhost:3000](http://localhost:3000). **This starts both the application and its backend.** The frontend listens on port 3000 and the backend on port 4000 by default. Use `npm run dev:frontend` or `npm run dev:backend` to start one workspace. Set `PORT`, `BACKEND_PORT`, and `BACKEND_URL` in the root `.env.local` to change service addresses. The frontend proxies HR API requests and notification WebSocket upgrades to the backend.
 
 For a production build running locally:
 
@@ -39,13 +39,7 @@ npm run build
 npm start
 ```
 
-Run either development or production on a given port, not both. The server defaults to port `3000` and host `0.0.0.0`. Alternative bindings are supported:
-
-```sh
-npm run dev -- --port 3001 --hostname 127.0.0.1
-```
-
-`PORT` and `HOST` environment variables are also supported. If changing the public origin, keep `NEXTAUTH_URL`, OAuth callback configuration, and proxy configuration consistent.
+Run either development or production on a given port, not both. The frontend defaults to local development host `127.0.0.1`; production defaults to `0.0.0.0`. `PORT` and `HOST` configure the frontend; `BACKEND_PORT` and `BACKEND_BIND_HOST` configure Fastify. If changing the public origin, keep `NEXTAUTH_URL`, OAuth callback configuration, and `BACKEND_URL` consistent.
 
 Basic local checks:
 
@@ -72,14 +66,14 @@ curl -i http://localhost:3000/api/employees
 The two storage modes are intentionally different:
 
 - **Real workspace mode:** a NextAuth session and active MongoDB membership authorize database records, image storage, and notification delivery.
-- **Demo mode:** fictional data starts from `lib/seed.js` and `lib/demo.js`, is modified in React state, and is saved in this browser's `peopleos-v1` local-storage entry. A signed demo cookie permits demonstration pages; it does not grant a NextAuth session or access to MongoDB APIs.
+- **Demo mode:** fictional data starts from `frontend/lib/seed.js` and `frontend/lib/demo.js`, is modified in React state, and is saved in this browser's `peopleos-v1` local-storage entry. A signed demo cookie permits demonstration pages; it does not grant a NextAuth session or access to MongoDB APIs.
 
 Appearance uses `peopleos-theme`; organization/week preferences use `peopleos-settings`; language/font/accent preferences use `peopleos-preferences`. The selected demo role is remembered in `peopleos-demo-role` session storage alongside the server-issued demo cookie. Local browser state is not an authorization source for real APIs.
 
 Optional fictional database seeding is separate from starting the application:
 
 ```sh
-node --env-file=.env.local scripts/seed.mjs
+npm run seed
 ```
 
 Run that only after configuring MongoDB and an explicit `WORKSPACE_ID`, and only in a workspace intended for sample records. The script creates namespaced sample IDs and uses insert-only upserts to preserve existing records and roles. It provisions configured administrator memberships but does not create password hashes or connect Google. Browser demo data needs no database seeding. To reset only the browser's fictional records, sign out, remove the `peopleos-v1` local-storage entry in browser developer tools, and reload; this does not delete cloud records.
@@ -97,11 +91,11 @@ When demonstration access is enabled, the sign-in screen shows these **public sa
 
 Selecting a row fills the email/password form; it does not automatically sign in. Submitting calls `/api/demo`, which validates the sample combination and issues an eight-hour, HttpOnly, SameSite demo cookie. The server also retains a role-only demo-preview request shape for compatibility; neither request creates a real account. Demo credentials are not secrets and must never be reused as real workspace passwords.
 
-`lib/demo-credentials.js` is the backend sample credential source, `lib/demo-session.js` controls signing and enablement, and `app/api/demo/route.js` handles status, sign-in, and sign-out. The login screen currently repeats these public examples for display/prefill; keep its role emails/password and `lib/demo.js` identities synchronized when changing them. `LoginScreen` must receive the actual `demoEnabled` configuration so public sample credentials stay hidden when demonstration access is disabled.
+`backend/src/lib/demo-credentials.js` is the sample credential source, `backend/src/lib/demo-session.js` controls signing and enablement, and `backend/src/api/demo/route.js` handles status, sign-in, and sign-out. The login screen currently repeats these public examples for display/prefill; keep its role emails/password and `frontend/lib/demo.js` identities synchronized when changing them. `LoginScreen` must receive the actual `demoEnabled` configuration so public sample credentials stay hidden when demonstration access is disabled.
 
 ### Real email/password accounts
 
-`LoginScreen` calls `HRApp.loginCredentials()`, which uses NextAuth `signIn('credentials', {email, password, redirect: false})` for real accounts. The provider is in `lib/auth.js`; verification and password setup are in `lib/credentials.js`.
+`LoginScreen` calls `HRApp.loginCredentials()`, which uses NextAuth `signIn('credentials', {email, password, redirect: false})` for real accounts. The provider is in `frontend/lib/auth.js`; backend credential verification and password setup are in `backend/src/lib/credentials.js`.
 
 Passwords are stored only as salted scrypt hashes in the server-only `credentials` collection. Valid passwords contain 12–128 characters, with an additional UTF-8 byte limit. Authentication derives the role from an active `memberships` record and checks that the workspace still exists. A submitted role is not accepted. The provider supports an optional workspace ID; the current login form sends email and password only.
 
@@ -119,11 +113,11 @@ After an administrator signs in, the **Workspace & access** screen can provision
 
 ### Google accounts and first-workspace onboarding
 
-Google sign-in is optional and appears enabled only when both OAuth variables are configured. `lib/auth.js` requires Google's verified-email result. It resolves active persisted membership, applies scoped administrator bootstrap when configured, and rejects existing suspended memberships.
+Google sign-in is optional and appears enabled only when both OAuth variables are configured. `frontend/lib/auth.js` requires Google's verified-email result. It resolves active persisted membership, applies scoped administrator bootstrap when configured, and rejects existing suspended memberships.
 
 A verified Google identity with no existing membership may create its first workspace through `WorkspaceSetup` and `POST /api/workspace`. The server chooses the workspace ID. `workspaceProvisioning` uses a per-email guard so retries and concurrent requests reuse one workspace allocation. Password-only sign-in cannot invoke this Google onboarding path.
 
-NextAuth uses eight-hour JWT sessions. Memberships are resolved again in API/page checks and notification delivery; the client also revalidates session identity on route/focus changes. A session token's old role is not the final authority for database operations.
+NextAuth uses eight-hour JWT sessions. Memberships are resolved again in API/page checks and notification delivery; the client revalidates session identity when the tab becomes visible or regains focus, at most once per minute. A session token's old role is not the final authority for database operations.
 
 ## 4. Roles, pages, and API permissions
 
@@ -133,9 +127,9 @@ The internal authentication roles are `admin`, `hr`, and `employee`. An employee
 - HR managers manage operational HR records, compensation/time-off decisions, and compliance checks. They cannot manage memberships or member passwords.
 - Employees access their own employee profile, compensation requests, time-off requests, and performance reviews, plus allowed company announcements and job records. They may create and change only their own pending self-service requests. Reviewed self-service requests are locked.
 
-`lib/demo.js` exports `availablePages()` for navigation. `lib/page-access.js` checks server page access. `lib/access.js` is the central API permission/field/ownership policy. UI visibility is a convenience; the API rules remain authoritative.
+`frontend/lib/demo.js` exports `availablePages()` for navigation. `frontend/lib/page-access.js` checks server page access. `backend/src/lib/access.js` is the central API permission/field/ownership policy. UI visibility is a convenience; the API rules remain authoritative.
 
-Page paths are defined in `lib/navigation.js`:
+Page paths are defined in `frontend/lib/navigation.js`:
 
 - `/`: sign-in and post-sign-in redirection.
 - `/dashboard`: role-specific overview.
@@ -148,13 +142,13 @@ Attendance has intentionally been removed. There is no attendance resource, page
 
 ## 5. Persistent frontend and loading behavior
 
-`app/layout.js` mounts `PreferencesProvider`, one persistent `HRApp`, and `RouteOutlet`. `HRApp` derives the selected view from `usePathname()` and `workspaceRoute()` rather than remounting a new application for each page.
+`frontend/app/layout.js` mounts `PreferencesProvider`, one persistent `HRApp`, and `RouteOutlet`. `HRApp` derives the selected view from `usePathname()` and `workspaceRoute()` rather than remounting a new application for each page.
 
 The App Router pages still execute server checks:
 
-- `app/[section]/page.js` validates a section or `/profile`.
-- `app/employees/[id]/page.js` checks employee-profile access.
-- `app/records/[resource]/[id]/page.js` checks the resource and record.
+- `frontend/app/[section]/page.js` validates a section or `/profile`.
+- `frontend/app/employees/[id]/page.js` checks employee-profile access.
+- `frontend/app/records/[resource]/[id]/page.js` checks the resource and record.
 - `RouteOutlet` mounts the route boundary while hiding its empty validated workspace output. Unknown routes can still show the framework's unavailable-page UI.
 
 Keep this separation when changing navigation. Use `next/link`, `router.push()`, and helpers such as `profilePath()`/`recordPath()` for internal navigation. Replacing the shell with a new `HRApp` on every route or using `window.location` for ordinary internal links reintroduces full-screen reloads and reconnects notification state.
@@ -167,7 +161,7 @@ Keep this separation when changing navigation. Use `next/link`, `router.push()`,
 
 A response for a previous detail URL must never populate the next URL. Preserve the route identity check and abort cleanup. Saving an existing detail uses `PUT` based on its record ID, even if that record is outside the directory/list's loaded window.
 
-`components/saas/dashboard-skeleton.js` owns the reusable shimmer primitive and layouts for each view. `PageSkeleton`, `EmployeeProfileSkeleton`, `RecordDetailsSkeleton`, and account/profile-specific skeletons match the content they replace. `app/loading.js` and `route-skeleton.js` cover route suspense. Do not add timed fake loading. Show shimmer only while real requests, QR generation, image loading, or uploads are pending; retain an existing photo while its replacement is processed.
+`frontend/components/saas/dashboard-skeleton.js` owns the reusable shimmer primitive and layouts for each view. `PageSkeleton`, `EmployeeProfileSkeleton`, `RecordDetailsSkeleton`, and account/profile-specific skeletons match the content they replace. `frontend/app/loading.js` and `route-skeleton.js` cover route suspense. Do not add timed fake loading. Show shimmer only while real requests, QR generation, image loading, or uploads are pending; retain an existing photo while its replacement is processed.
 
 ## 6. Database identity and request invariants
 
@@ -190,11 +184,11 @@ Important collections and business fields:
 - `audit`: workspace, acting account, method-derived action, resource/record ID, and timestamp. These writes are best effort.
 - `workspaceProvisioning`: server-only onboarding allocation/recovery guards.
 
-`lib/mongodb.js` caches the connection and establishes unique indexes for workspace IDs, membership/credential emails within a workspace, employee emails/custom codes, and membership codes. It also indexes notification and upload lookups. `lib/codes.js` normalizes custom employee IDs to uppercase, enforces 3–32 letters/digits/underscores/hyphens, generates defaults, and fills missing legacy codes with scoped conditional updates. Employee codes and membership codes are display identifiers; the stable record `id` still identifies writes and routes.
+`backend/src/lib/mongodb.js` caches the connection and establishes unique indexes for workspace IDs, membership/credential emails within a workspace, employee emails/custom codes, and membership codes. It also indexes notification and upload lookups. `backend/src/lib/codes.js` normalizes custom employee IDs to uppercase, enforces 3–32 letters/digits/underscores/hyphens, generates defaults, and fills missing legacy codes with scoped conditional updates. Employee codes and membership codes are display identifiers; the stable record `id` still identifies writes and routes.
 
 ## 7. HTTP request flow and API map
 
-Generic CRUD lives in `app/api/[resource]/route.js` for the allowlisted resources in `lib/access.js`:
+Generic CRUD lives in `backend/src/api/[resource]/route.js` for the allowlisted resources in `backend/src/lib/access.js`:
 
 1. Validate the resource and resolve the NextAuth session.
 2. Resolve current persisted membership and role.
@@ -221,9 +215,9 @@ Other endpoints:
 - `GET /api/uploads/[id]`: authorized private image read.
 - `GET /api/notifications`: current recipient's persisted notification feed.
 - `POST /api/notifications/read`: mark one notification or `all` as read.
-- WebSocket `/api/live`: authenticated live delivery through `server.mjs`; it is not an ordinary Next.js route handler.
+- WebSocket `/api/live`: authenticated live delivery in `backend/src/app.js`, forwarded by `frontend/server.mjs`; it is not an ordinary Next.js route handler.
 
-`lib/request-origin.js` validates browser origins against the request origin or configured public URL and rejects explicitly cross-site requests. Browser mutations must keep the current same-origin request pattern. NextAuth also supplies its own credential callback/session protections. `lib/http-response.js` supplies `privateJson()` for private, non-cacheable JSON responses with cookie variation and `readJsonBody()` for bounded stream parsing. Retain these helpers and route-specific limits when extending endpoints; consult [SECURITY.md](./SECURITY.md) for their precise coverage.
+`backend/src/lib/request-origin.js` validates browser origins against the request origin or configured public URL and rejects explicitly cross-site requests. Browser mutations must keep the current same-origin request pattern. NextAuth also supplies its own credential callback/session protections. `backend/src/lib/http-response.js` supplies `privateJson()` for private, non-cacheable JSON responses with cookie variation and `readJsonBody()` for bounded stream parsing. Retain these helpers and route-specific limits when extending endpoints; consult [SECURITY.md](./SECURITY.md) for their precise coverage.
 
 ## 8. Feature flows and editing locations
 
@@ -233,7 +227,7 @@ The employee directory and its edit modal live in `HRApp`. A name/profile action
 
 `RecordDetails` renders resource-specific field definitions, notes, timestamps, linked employee identity, and permitted edit actions. Its `fields` map controls the visible detail rows. `/profile` uses the current account directly: a linked employee opens the full employee view; otherwise `AccountProfile` displays account identity and role permissions without inventing an employee record.
 
-Edit `components/saas/employee-profile.js` / `app/employee-profile.css`, `record-details.js` / `record-details.css`, and `account-profile.js` / `account-profile.css`. Server detail joins and pagination counts live in `lib/record-details.js`. A profile's status counts, approved amounts, and leave-day sums describe the loaded subset when its related collection is truncated; keep the recent-record notices accurate.
+Edit `frontend/components/saas/employee-profile.js` / `frontend/app/employee-profile.css`, `record-details.js` / `record-details.css`, and `account-profile.js` / `account-profile.css`. Server detail joins and pagination counts live in `backend/src/lib/record-details.js`. A profile's status counts, approved amounts, and leave-day sums describe the loaded subset when its related collection is truncated; keep the recent-record notices accurate.
 
 ### Photos and QR passes
 
@@ -241,11 +235,11 @@ Edit `components/saas/employee-profile.js` / `app/employee-profile.css`, `record
 
 `ProfilePass` creates a downloadable QR PNG and a pointer-reactive 3D profile card. The QR JSON contains only `{app: 'peopleos', workspaceId, employeeId, employeeCode}`. It is a locator, not an authentication token. `ProfileScanner` offers click-to-start camera access, QR-image upload, and manual custom-ID lookup. It resolves only against the already authorized employee collection, rejects cross-workspace/changed/unknown codes and arbitrary URLs, and stops camera tracks on close/unmount/backgrounding. Changing a custom ID invalidates an older pass.
 
-Edit `photo-uploader.js`, `profile-pass.js`, `lib/media.js`, `lib/profile-code.js`, and their CSS/API handlers together when changing these contracts. Do not embed salary/contact data in QR payloads or make employee profiles public to simplify scanning.
+Edit `photo-uploader.js`, `profile-pass.js`, `backend/src/lib/media.js`, `frontend/lib/profile-code.js`, and their CSS/API handlers together when changing these contracts. Do not embed salary/contact data in QR payloads or make employee profiles public to simplify scanning.
 
 ### Time off, compensation, and compliance
 
-Time-off CRUD and decision actions are coordinated by `HRApp`; compensation and compliance panels live in `components/saas/workflows.js`. Self-service requests start pending. Server field allowlists prevent employees from choosing an owner/approval status, and conditional write filters prevent a concurrent approval being overwritten by a pending edit.
+Time-off CRUD and decision actions are coordinated by `HRApp`; compensation and compliance panels live in `frontend/components/saas/workflows.js`. Self-service requests start pending. Server field allowlists prevent employees from choosing an owner/approval status, and conditional write filters prevent a concurrent approval being overwritten by a pending edit.
 
 Compensation records support reimbursement, salary adjustment, benefit claim, and final settlement requests, with decision notes. Approval records do not transfer money. Payroll is a base-compensation register derived from employee salaries. Compliance records are internal task/check tracking, not jurisdiction-specific legal certification.
 
@@ -259,23 +253,23 @@ Recruitment manages job postings and recorded applicant counts; resume intake an
 
 ### Notifications
 
-`lib/notifications.js` derives workflow events and recipients, writes recipient-specific MongoDB records, and implements socket session refresh. New pending requests notify managers; decisions notify requesters; announcements notify active members; applicable compliance and membership changes target their intended audience. The actor is excluded.
+`backend/src/lib/notifications.js` derives workflow events and recipients, writes recipient-specific MongoDB records, and implements socket session refresh. New pending requests notify managers; decisions notify requesters; announcements notify active members; applicable compliance and membership changes target their intended audience. The actor is excluded.
 
-`useLiveNotifications()` in `components/saas/notifications.js` opens the browser WebSocket, reconnects with backoff, updates the unread badge, and marks records read through the HTTP endpoint. The server checks current membership/role and token expiry during delivery. MongoDB is refreshed every two seconds; socket heartbeats run every 30 seconds. This works with standalone MongoDB and does not require change streams. Demo notifications are local browser events and do not open an authorized database socket.
+`useLiveNotifications()` in `frontend/components/saas/notifications.js` opens the browser WebSocket, reconnects with backoff, updates the unread badge, and marks records read through the HTTP endpoint. The server checks current membership/role and token expiry during delivery. MongoDB is refreshed every ten seconds; socket heartbeats run every 30 seconds. This works with standalone MongoDB and does not require change streams. Demo notifications are local browser events and do not open an authorized database socket.
 
 Notification/audit writes are best effort. Do not describe them as guaranteed delivery or an immutable compliance audit. Add a durable queue/outbox and retention policy if those requirements arise.
 
 ### Charts, CSV, and PDF
 
-`workforce-insights.js`, `role-dashboard.js`, and `team-growth.js` derive chart data from currently available authorized records. `lib/team-growth.js` handles Dubai calendar boundaries, valid start dates, chart periods, and headcount axes. Shared Recharts rendering/tooltips live in `components/ui/data-chart.js`; preserve its fixed chart dimensions and tooltip configuration when adding charts.
+`workforce-insights.js`, `role-dashboard.js`, and `team-growth.js` derive chart data from currently available authorized records. `frontend/lib/team-growth.js` handles Dubai calendar boundaries, valid start dates, chart periods, and headcount axes. Shared Recharts rendering/tooltips live in `frontend/components/ui/data-chart.js`; preserve its fixed chart dimensions and tooltip configuration when adding charts.
 
-`ExportOptions` opens CSV/PDF downloads for the authorized loaded collection supplied by `HRApp`. `lib/export-data.js` defines each resource's explicit business-column schema and localized headings. CSV uses UTF-8/BOM, quoting, and formula escaping. PDF uses jsPDF/AutoTable, repeated headers/page numbers, the workspace/date, and bundled `public/fonts/Tajawal-Regular.ttf` for Arabic. UI language controls report language; filenames/report dates use Asia/Dubai.
+`ExportOptions` opens CSV/PDF downloads for the authorized loaded collection supplied by `HRApp`. `frontend/lib/export-data.js` defines each resource's explicit business-column schema and localized headings. CSV uses UTF-8/BOM, quoting, and formula escaping. PDF uses jsPDF/AutoTable, repeated headers/page numbers, the workspace/date, and bundled `frontend/public/fonts/Tajawal-Regular.ttf` for Arabic. UI language controls report language; filenames/report dates use Asia/Dubai.
 
 Export only authorized data and extend the explicit schema when adding fields. Do not serialize whole MongoDB documents. Reports/charts currently reflect loaded records, not an unlimited organization-wide query.
 
 ## 9. Styling, motion, localization, and preferences
 
-`app/layout.js` establishes CSS import order. The styles are layered:
+`frontend/app/layout.js` establishes CSS import order. The styles are layered:
 
 - `globals.css`: application structure, base controls, sidebar/header, original tokens, and responsive rules.
 - `saas-visuals.css`: login/dashboard surfaces, animation/card primitives, shared visual elements.
@@ -285,48 +279,49 @@ Export only authorized data and extend the explicit schema when adding fields. D
 
 Prefer theme variables (`--bg`, `--surface`, `--text`, `--muted`, `--border`, `--accent`, `--accent-text`) over hardcoded light-only colors. Test dark mode and all selectable accents. Use logical inline-start/end spacing for new RTL layouts.
 
-`PreferencesProvider` exposes `{locale, t, font, accent, setLocale, setFont, setAccent}` through `usePreferences()`. English/Arabic interface strings are in `lib/i18n.js`; use exact source keys and parameter interpolation such as `t('Back to {page}', {page: t(parent)})`. Add the Arabic value when adding static UI text. User-authored names/messages are stored as entered and are not translated by a service. Set document language/direction through the provider, not individual route effects.
+`PreferencesProvider` exposes `{locale, t, font, accent, setLocale, setFont, setAccent}` through `usePreferences()`. English/Arabic interface strings are in `frontend/lib/i18n.js`; use exact source keys and parameter interpolation such as `t('Back to {page}', {page: t(parent)})`. Add the Arabic value when adding static UI text. User-authored names/messages are stored as entered and are not translated by a service. Set document language/direction through the provider, not individual route effects.
 
-Fonts are DM Sans, Inter, Manrope, Cairo, and Tajawal. Browser font CSS currently uses Google Fonts imports; the PDF Arabic font is bundled locally. Appearance/language/font/accent are browser preferences, not organization-wide MongoDB configuration. The small bootstrap script in `app/layout.js` applies stored preferences before paint to avoid a theme flash.
+Fonts are DM Sans, Inter, Manrope, Cairo, and Tajawal. Browser font CSS currently uses Google Fonts imports; the PDF Arabic font is bundled locally. Appearance/language/font/accent are browser preferences, not organization-wide MongoDB configuration. The small bootstrap script in `frontend/app/layout.js` applies stored preferences before paint to avoid a theme flash.
 
-`components/ui/button.js` is a shadcn-style Radix Slot/CVA primitive; dialogs use Radix. Spotlight/BlurText and animated-card components are local adaptations inspired by the requested Aceternity/React Bits references. Preserve reduced-motion handling and avoid unnecessary idle animation loops.
+`frontend/components/ui/button.js` is a shadcn-style Radix Slot/CVA primitive; dialogs use Radix. Spotlight/BlurText and animated-card components are local adaptations inspired by the requested Aceternity/React Bits references. Preserve reduced-motion handling and avoid unnecessary idle animation loops.
 
 ## 10. Source map and common future edits
 
-The primary files to inspect for a change are:
+All file paths below are relative to the repository root. Frontend routes and UI live in `frontend/`; Fastify routes and server domain modules live in `backend/src/`.
 
-- Runtime/build: `package.json`, `package-lock.json`, `server.mjs`, `.env.example`, `postcss.config.mjs`, and `jsconfig.json` (`@/*` imports).
-- App entry/routing: `app/layout.js`, `app/page.js`, `app/[section]/page.js`, detail route pages, `components/saas/hr-app.js`, `components/saas/route-outlet.js`, `components/saas/route-skeleton.js`, and `lib/navigation.js`.
-- Authentication/access: `lib/auth.js`, `lib/credentials.js`, `lib/demo-credentials.js`, `lib/demo-session.js`, `lib/page-access.js`, `lib/access.js`, `lib/request-origin.js`, and the matching auth/demo/credentials/workspace route handlers.
-- Database and identities: `lib/mongodb.js`, `lib/codes.js`, `lib/record-details.js`, `lib/seed.js`, `lib/demo.js`, `scripts/create-user.mjs`, and `scripts/seed.mjs`.
-- Main feature panels: `components/saas/organization.js`, `components/saas/workflows.js`, `components/saas/employee-profile.js`, `components/saas/account-profile.js`, `components/saas/record-details.js`, `components/saas/workspace-setup.js`, and `components/saas/credential-form.js`.
-- Login/media/export: `components/saas/login-screen.js`, `components/saas/photo-uploader.js`, `components/saas/profile-pass.js`, `components/saas/export-dialog.js`, `lib/media.js`, `lib/profile-code.js`, and `lib/export-data.js`.
-- Dashboard/charts: `components/saas/role-dashboard.js`, `components/saas/workforce-insights.js`, `components/saas/team-growth.js`, `lib/team-growth.js`, `components/ui/data-chart.js`, and `components/ui/chart-tooltip.js`.
-- Notifications: `components/saas/notifications.js`, `lib/notifications.js`, the notification route handlers, and the WebSocket upgrade portion of `server.mjs`.
-- Shared UI/preferences: `components/ui/button.js`, `components/ui/spotlight-card.js`, `components/ui/spotlight.js`, `components/ui/blur-text.js`, `components/saas/preferences.js`, `lib/i18n.js`, and `components/saas/dashboard-skeleton.js`.
-- Styles/assets: CSS imports in `app/layout.js`, feature styles under `app/`, and `public/fonts/Tajawal-Regular.ttf`. Preview PNGs under `public/` are reference artifacts, not application data.
-- Contract checks: `tests/*.test.mjs`; endpoint behavior details are in [API_REFERENCE.md](./API_REFERENCE.md).
+- Runtime and workspaces: root `package.json`, `package-lock.json`, `.env.example`, `scripts/workspaces.mjs`, and `README.md`; frontend build/runtime config is in `frontend/package.json`, `frontend/next.config.mjs`, `frontend/server.mjs`, `frontend/postcss.config.mjs`, and `frontend/jsconfig.json`.
+- App routing and shell: `frontend/app/layout.js`, `frontend/app/page.js`, `frontend/app/[section]/page.js`, detail route pages, `frontend/components/saas/hr-app.js`, `frontend/components/saas/route-outlet.js`, and `frontend/lib/navigation.js`.
+- Frontend authentication entry: `frontend/app/api/auth/[...nextauth]/route.js` and `frontend/lib/auth.js`. The backend validates sessions and owns HR API handlers.
+- Backend APIs and authorization: `backend/src/api/`, `backend/src/routes/`, `backend/src/lib/access.js`, `backend/src/lib/auth-context.js`, `backend/src/lib/credentials.js`, `backend/src/lib/request-origin.js`, and `backend/src/lib/http-response.js`.
+- Database and identities: `backend/src/lib/mongodb.js`, `backend/src/lib/codes.js`, `backend/src/lib/record-details.js`, `backend/src/lib/seed.js`, `backend/scripts/create-user.mjs`, and `backend/scripts/seed.mjs`.
+- Main feature panels: `frontend/components/saas/organization.js`, `workflows.js`, `employee-profile.js`, `account-profile.js`, `record-details.js`, `workspace-setup.js`, and `credential-form.js`.
+- Login/media/export: `frontend/components/saas/login-screen.js`, `photo-uploader.js`, `profile-pass.js`, `export-dialog.js`, `frontend/lib/profile-code.js`, and `frontend/lib/export-data.js`.
+- Dashboard/charts: `frontend/components/saas/role-dashboard.js`, `workforce-insights.js`, `team-growth.js`, `frontend/lib/team-growth.js`, `frontend/components/ui/data-chart.js`, and `chart-tooltip.js`.
+- Notifications: `frontend/components/saas/notifications.js`, `backend/src/lib/notifications.js`, backend notification API modules, `backend/src/app.js`, and the upgrade proxy in `frontend/server.mjs`.
+- Shared UI/preferences: `frontend/components/ui/button.js`, `spotlight-card.js`, `spotlight.js`, `blur-text.js`, `frontend/components/saas/preferences.js`, `frontend/lib/i18n.js`, and `frontend/components/saas/dashboard-skeleton.js`.
+- Styles/assets: CSS imports in `frontend/app/layout.js`, feature styles under `frontend/app/`, and `frontend/public/fonts/Tajawal-Regular.ttf`. Preview PNGs under `frontend/public/` are reference artifacts, not application data.
+- Contract checks: `frontend/tests/*.test.mjs`; endpoint behavior details are in [API_REFERENCE.md](./API_REFERENCE.md).
 
-When adding a new file, prefer its feature directory instead of expanding the central shell unnecessarily.
+When adding a new file, prefer its workspace's feature directory instead of expanding the central shell unnecessarily.
 
 To add a field to an existing resource:
 
-1. Update `RESOURCE_FIELDS` and validation in `lib/access.js`.
-2. Decide whether employees may write it; update `employeeFields()` only when appropriate.
-3. Add form/display/detail/profile handling in `HRApp` and the appropriate panel.
+1. Update validation and field policy in `backend/src/lib/access.js`.
+2. Decide whether employees may write it; update the self-service field policy only when appropriate.
+3. Add form/display/detail/profile handling in `frontend/components/saas/hr-app.js` and the appropriate panel.
 4. Add English/Arabic text and intentional export-schema changes.
-5. Update demo seeds/migration handling and meaningful permission/validation tests.
+5. Update demo seeds/migration handling and meaningful permission/validation checks.
 
 To add a resource or page:
 
-1. Add the server resource policy, validation, tenant/owner scope, and required indexes.
-2. Add navigation/resource/modal mappings in `lib/navigation.js` and role pages in `lib/demo.js`.
+1. Add the backend resource policy, validation, tenant/owner scope, and required indexes.
+2. Add navigation/resource/modal mappings in `frontend/lib/navigation.js` and role pages in `frontend/lib/demo.js`.
 3. Add authorized fetch/save state and the view without remounting `HRApp`.
 4. Add a matching `PageSkeleton` and responsive/light/dark/RTL styles.
 5. Add detail-page fields and export columns only if the feature supports them.
-6. Add tests proving cross-tenant and employee ownership restrictions before exposing it.
+6. Add checks proving cross-tenant and employee-ownership restrictions before exposing it.
 
-To change authorization, start with `lib/access.js`, `lib/page-access.js`, `lib/auth.js`, and their tests. Hiding a sidebar entry is not sufficient. To change navigation, edit `lib/navigation.js` and keep route-page server guards and persistent-shell behavior aligned. To change notifications, edit event derivation and recipient rules together, then test both role changes and revoked membership.
+To change authorization, start with `backend/src/lib/access.js`, `backend/src/lib/auth-context.js`, `backend/src/lib/credentials.js`, and their tests. Hiding a sidebar entry is not sufficient. To change navigation, edit `frontend/lib/navigation.js` and keep route-page server guards and persistent-shell behavior aligned. To change notifications, edit event derivation and recipient rules together, then check role changes and revoked membership.
 
 ## 11. Verification before handing off a change
 

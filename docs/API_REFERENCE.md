@@ -43,13 +43,15 @@ The CLI prompts for a hidden password and confirmation. Automation may use `PEOP
 
 ## Public configuration and demo previews
 
-`GET /api/config` returns `{google:boolean,database:boolean}`. These flags indicate configured environment values, not a successful OAuth or database health check. They never contain secret values.
+`GET /api/config` returns `{google:boolean,database:boolean,email:boolean,demoEnabled:boolean}`. The integration flags indicate configured environment values, not a successful OAuth, database, or email health check. `demoEnabled` reflects the server's public demo policy. The response never contains secret values.
 
 `GET /api/demo` returns `{enabled:boolean,role:null|"admin"|"hr"|"employee"}` after validating the signed preview cookie. `POST /api/demo` accepts either `{role}` for an explicit preview or `{email,password}` for a published sample login. `DELETE /api/demo` clears preview access. Responses report the selected sample role; they do not create a real NextAuth session.
 
 The preview cookie is signed, HttpOnly, SameSite=Lax, scoped to `/`, valid for eight hours, and Secure in production. Production previews require `ALLOW_DEMO_ACCESS=true`. A real account session always takes precedence over a preview cookie. Sample credentials are documented on the login screen and in the README.
 
 ## Workspace
+
+`GET /api/bootstrap` requires active real membership and returns `{records,workspace}` for the current workspace in one response. It applies the same per-resource read permissions and 1,000-record limits as the collection endpoints; administrators also receive `records.memberships`. Use it for the initial workspace load instead of issuing a separate GET for each collection.
 
 `GET /api/workspace` requires active real membership and returns workspace fields plus the current `role` and `memberCode`. Administrators additionally receive `members`; other roles do not receive that list. Verified Google sessions without an active role receive 409 with `onboardingRequired:true`.
 
@@ -114,13 +116,13 @@ Success is 201 with `{id,url,photoUrl,employeeId,ownerEmail}` and immediately up
 
 `POST /api/notifications/read` accepts `{id:"notification-id"}` or `{id:"all"}` and returns the updated feed. Read operations cannot update another recipient's rows.
 
-The custom Node server accepts authenticated WebSockets at `/api/live`. It validates the browser origin, decrypts the signed NextAuth token, and checks current persisted membership. Frames are:
+The Fastify backend in `backend/src/app.js` accepts authenticated WebSockets at `/api/live`; the frontend server in `frontend/server.mjs` forwards browser upgrades. The backend validates the browser origin, decrypts the signed NextAuth token, and checks current persisted membership. Frames are:
 
 ```json
 {"type":"notifications","items":[],"unreadCount":0}
 ```
 
-Clients may send `{type:"refresh"}` after marking items read. The server checks MongoDB every two seconds and pushes changed feeds over the socket. Membership/role are checked before delivery; expired sessions close with 4401, revoked membership with 4403, and unsupported client messages with 1008. Heartbeats and bounded message sizes clean up stale or invalid clients. Missing server secrets or database availability do not admit unauthenticated sockets.
+Clients may send `{type:"refresh"}` after marking items read. The server checks MongoDB every ten seconds and pushes changed feeds over the socket. Membership/role are checked before delivery; expired sessions close with 4401, revoked membership with 4403, and unsupported client messages with 1008. Heartbeats and bounded message sizes clean up stale or invalid clients. Missing server secrets or database availability do not admit unauthenticated sockets.
 
 ## Status and security behavior
 

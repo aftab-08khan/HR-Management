@@ -8,6 +8,8 @@ Real account access requires a signed NextAuth session and an active membership 
 
 The public demo is a separate sample environment. Its signed, HttpOnly cookie authorizes only sample UI routes. Sample credentials and role selection cannot authenticate NextAuth APIs, read MongoDB organizations, or open a real notification WebSocket. A real session takes precedence over a demo cookie, including a revoked or unprovisioned real identity.
 
+Local development uses a shared development-only signing key for this fictional preview cookie when `NEXTAUTH_SECRET` is unset, allowing the separate frontend and backend processes to validate the same demo session. Production demo access requires `ALLOW_DEMO_ACCESS=true` and `NEXTAUTH_SECRET`.
+
 ## Authentication
 
 - Google sign-in checks Google's verified-email assertion. Membership or controlled first-workspace onboarding determines access.
@@ -23,13 +25,13 @@ An optional workspace ID can narrow a real credential login. Without it, the ser
 
 ## Pages, roles, and data ownership
 
-`lib/page-access.js` protects workspace pages and deep links on the server. Unauthorized visits redirect to sign-in or the authorized dashboard. `RouteOutlet` mounts the App Router's redirect/error boundary even though the main workspace shell persists between pages.
+`frontend/lib/page-access.js` protects workspace pages and deep links on the server. Unauthorized visits redirect to sign-in or the authorized dashboard. `RouteOutlet` mounts the App Router's redirect/error boundary even though the main workspace shell persists between pages.
 
 - Administrators manage organization records and workspace members.
 - HR managers manage HR records and workflows, with no membership administration.
 - Employees receive their own employee profile, requests, compensation, and reviews, plus shared announcements and permitted settings.
 
-Page access does not replace API authorization. `lib/access.js` checks resource permissions and constructs tenant-scoped queries. Employee personal resources additionally require their server-assigned owner email. Single-record and profile APIs use the same restrictions. Names are not used to join private cloud records because names are not unique identities.
+Page access does not replace API authorization. `backend/src/lib/access.js` checks resource permissions and constructs tenant-scoped queries. Employee personal resources additionally require their server-assigned owner email. Single-record and profile APIs use the same restrictions. Names are not used to join private cloud records because names are not unique identities.
 
 The browser hides unavailable actions for clarity, but the server enforces every write. Employee edits to self-service requests are limited to the Pending state, with that state included in the database write filter to avoid overwriting a concurrent review. Membership changes are serialized and cannot remove the last active administrator. Unique indexes prevent conflicting identities and IDs inside a tenant.
 
@@ -50,9 +52,9 @@ QR codes contain workspace/employee identifiers, not a public profile URL, salar
 
 ## WebSocket notifications
 
-`server.mjs` accepts `/api/live` only with a valid signed NextAuth cookie, an allowed Origin, and an active membership. The transport is a real WebSocket, with bounded messages, heartbeat cleanup, and reconnect handling.
+`backend/src/app.js` accepts `/api/live` only with a valid signed NextAuth cookie, an allowed Origin, and an active membership. `frontend/server.mjs` forwards the upgrade. The transport is a real WebSocket, with bounded messages, heartbeat cleanup, and reconnect handling.
 
-Before delivery, the server rechecks the selected tenant, recipient, current role, session expiry, and password-session version when applicable. Suspended/revoked access closes the connection. Database refreshes approximately every two seconds work with a standalone MongoDB server; change streams are not required. Demo events remain browser-local.
+Before delivery, the server rechecks the selected tenant, recipient, current role, session expiry, and password-session version when applicable. Suspended/revoked access closes the connection. Database refreshes approximately every ten seconds work with a standalone MongoDB server; change streams are not required. Demo events remain browser-local.
 
 ## Deployment responsibilities
 
@@ -61,7 +63,7 @@ The application code is ready for external configuration; no real database, OAut
 Before storing real HR data:
 
 1. Configure a stable strong secret, HTTPS URL, and real account provisioning. Keep production demo access disabled unless a separate public sample experience is intended.
-2. Restrict MongoDB network access and database-user privileges. Use TLS, backups, retention policies, and restore testing appropriate to the organization.
+2. Restrict MongoDB network access and database-user privileges. Use a dedicated application database user with only the required access to the PeopleOS database; do not use an Atlas organization or project administrator credential in `MONGODB_URI`. Use TLS, backups, retention policies, and restore testing appropriate to the organization.
 3. Run the Node process behind an HTTPS proxy with WebSocket support. Use shared secrets across instances and add distributed abuse protection at the ingress.
 4. Establish monitoring, sanitized logs, incident response, credential rotation, and independent review before exposing sensitive operations publicly.
 5. Determine the organization's HR/legal/privacy obligations. The compliance screen tracks internal tasks; it does not assess legal compliance automatically.
