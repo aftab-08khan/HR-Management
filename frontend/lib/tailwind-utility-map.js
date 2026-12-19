@@ -252,14 +252,6 @@ export const tailwindUtilityMap = {
     "[html:dir(rtl)_.nav-item&:before]:[right:-18px]",
     "[html:dir(rtl)_.nav-item&:before]:[border-radius:3px_0_0_3px]"
   ],
-  "nav-dot": [
-    "[width:5px]",
-    "[height:5px]",
-    "[background:#90ad99]",
-    "[border-radius:50%]",
-    "[margin-right:5px]",
-    "[background:var(--accent)]"
-  ],
   "tools-label": [
     "[margin-top:27px]",
     "[.sidebar_&]:[margin-top:17px]"

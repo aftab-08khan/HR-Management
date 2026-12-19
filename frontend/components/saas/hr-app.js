@@ -1284,7 +1284,6 @@ export default function HRApp({ children }) {
                 {label === "Time off" && pending.length > 0 && (
                   <b>{pending.length}</b>
                 )}
-                {label === "Recruitment" && <span className={twElement("span", "nav-dot")} />}
               </button>
             ))}
         </nav>
